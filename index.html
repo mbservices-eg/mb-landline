@@ -74,7 +74,7 @@ async function api(path,method,body,prefer){const t=await tok();const r=await fe
 async function doLogin(){$('le').textContent='';try{await auth({email:$('em').value.trim(),password:$('pw').value},'password');$('pw').value='';start()}catch(e){$('le').textContent='الإيميل أو كلمة السر غلط'}}
 function logout(){localStorage.removeItem('llsess');S=null;C=[];P={};$('login').style.display='flex';render()}
 async function start(){$('login').style.display='none';await loadAll()}
-async function loadAll(){try{C=await api('landline_customers?select=*&order=created_at,name&limit=2000');const s=await api('landline_settings?select=tpl');TPL=(s[0]&&s[0].tpl)||DEF;$('tpl').value=TPL;await loadPaid()}catch(e){if(String(e.message)=='no'||/JWT|expired/i.test(e.message))logout()}}
+async function loadAll(){try{C=await api('landline_customers?select=*&order=created_at,name&limit=2000');const s=await api('landline_settings?select=tpl');TPL=(s[0]&&s[0].tpl)||DEF;$('tpl').value=TPL;await loadPaid()}catch(e){if(String(e.message)=='no'||/JWT|expired/i.test(e.message))logout();else alert('تعذر تحميل البيانات: '+e.message)}}
 async function loadPaid(){const m=$('month').value;const r=await api('landline_paid?select=customer_id,method&month=eq.'+m);P={};r.forEach(x=>P[x.customer_id]=x.method||'غير محدد');render()}
 function tab(n){for(let i=1;i<=4;i++){$('p'+i).classList.toggle('hide',i!=n);$('t'+i).classList.toggle('on',i==n)}}
 const mk=()=>$('month').value;
