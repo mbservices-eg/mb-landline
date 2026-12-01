@@ -27,6 +27,21 @@ th{background:#eef3f8;padding:8px;text-align:right}td{padding:8px;border-bottom:
 #login{position:fixed;inset:0;background:#14532d;z-index:99;display:flex;align-items:center;justify-content:center}
 #login .card{width:310px;text-align:center}#login input{width:100%;margin-bottom:10px;text-align:center}
 #msg{position:fixed;bottom:12px;left:12px;background:#1d2a3a;color:#fff;padding:8px 14px;border-radius:8px;display:none}
+html,body{max-width:100%;overflow-x:hidden}
+.card{max-width:100%}
+@media(max-width:700px){
+header{font-size:16px;padding:10px 12px}.wrap{padding:8px}
+.stats{grid-template-columns:repeat(3,1fr);gap:6px}.stat{padding:8px 4px;font-size:13px}.stat b{font-size:18px}
+.row>*{flex:1 1 140px;min-width:0}.row .b{flex:1 1 auto}
+.tabs button{padding:8px 10px;font-size:14px;flex:1 1 auto}
+table{font-size:13px}th,td{padding:6px 4px}
+#tbl thead{display:none}
+#tbl,#tbl tbody,#tbl tr,#tbl td{display:block;width:100%}
+#tbl tr{border:1px solid #e5ebf1;border-radius:10px;padding:8px;margin-bottom:10px;background:#fff}
+#tbl td{border:0;padding:4px 2px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+#tbl td::before{content:attr(data-l);color:#64748b;font-size:12px;flex:none}
+#tbl td:first-child{display:none}
+}
 @media print{header,.tabs,.row,button{display:none!important}}
 </style></head><body>
 <div id="login"><div class="card"><h3>🔒 تسجيل الدخول</h3><input id="em" type="email" placeholder="الإيميل" dir="ltr"><input id="pw" type="password" placeholder="كلمة السر" dir="ltr" onkeydown="if(event.key=='Enter')doLogin()"><button class="b g" style="width:100%" onclick="doLogin()">دخول</button><p id="le" style="color:#b91c1c"></p></div></div>
@@ -51,7 +66,7 @@ th{background:#eef3f8;padding:8px;text-align:right}td{padding:8px;border-bottom:
 <div id="form" class="hide card" style="background:#f8fafc"><div class="row">
 <input id="fn" placeholder="الاسم"><input id="fg" list="gl" placeholder="المجموعة"><datalist id="gl"></datalist><input id="fl" placeholder="رقم الخط"><input id="fw" placeholder="رقم الواتساب" inputmode="tel"><input id="fa" type="number" placeholder="المبلغ الشهري"><input id="fo" placeholder="ملاحظات">
 <button class="b" onclick="saveCust()">حفظ</button><button class="b s" onclick="closeForm()">إلغاء</button></div></div>
-<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الاسم</th><th>المجموعة</th><th>الخط</th><th>الواتس</th><th>المبلغ</th><th>الحالة / طريقة الدفع</th><th>رسالة</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div style="overflow-x:auto"><table id="tbl"><thead><tr><th>#</th><th>الاسم</th><th>المجموعة</th><th>الخط</th><th>الواتس</th><th>المبلغ</th><th>الحالة / طريقة الدفع</th><th>رسالة</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="empty" class="hide" style="text-align:center;padding:20px;color:#64748b">لا يوجد عملاء.</div>
 </div></div>
 <div id="p2" class="hide card"><h3>استيراد</h3>
@@ -95,10 +110,10 @@ function render(){
  $('mt').innerHTML=[...METHODS,'غير محدد'].map(m=>{const l=C.filter(c=>P[c.id]==m);return `<tr><td>${m}</td><td>${l.length}</td><td>${l.reduce((a,c)=>a+(+c.amt||0),0)}</td></tr>`}).join('');
  const rows=C.filter(c=>(!q||((c.name||'')+(c.line||'')+(c.wa||'')).includes(q))&&(f=='all'||(f=='paid')==isPaid(c.id))&&(!gv||G(c)==gv)&&(!mf||P[c.id]==mf));
  $('empty').classList.toggle('hide',C.length>0);
- $('tb').innerHTML=rows.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.name)}<br><small>${esc(c.note)}</small></td><td>${esc(c.grp)}</td><td>${esc(c.line)}</td><td dir="ltr" style="text-align:right">${esc(c.wa)}</td><td>${c.amt??''}</td>
- <td>${isPaid(c.id)?`<button class="pill y" onclick="unpay('${c.id}')">دفع ✓ ${esc(P[c.id])}</button>`:`<select onchange="setPaid('${c.id}',this.value)" style="border-color:#dc2626;color:#b91c1c"><option value="">لم يدفع - سجّل دفع</option>${METHODS.map(m=>`<option>${m}</option>`).join('')}</select>`}</td>
- <td>${c.wa?`<a href="${waLink(c)}" target="_blank"><button class="b g">واتساب</button></a>`:'<small>لا رقم</small>'}</td>
- <td><button class="b s" onclick="openForm('${c.id}')">تعديل</button> <button class="b r" onclick="del('${c.id}')">حذف</button></td></tr>`).join('');
+ $('tb').innerHTML=rows.map((c,i)=>`<tr><td>${i+1}</td><td data-l="الاسم">${esc(c.name)}<br><small>${esc(c.note)}</small></td><td data-l="المجموعة">${esc(c.grp)}</td><td data-l="الخط">${esc(c.line)}</td><td data-l="الواتس" dir="ltr">${esc(c.wa)}</td><td data-l="المبلغ">${c.amt??''}</td>
+ <td data-l="الحالة">${isPaid(c.id)?`<button class="pill y" onclick="unpay('${c.id}')">دفع ✓ ${esc(P[c.id])}</button>`:`<select onchange="setPaid('${c.id}',this.value)" style="border-color:#dc2626;color:#b91c1c"><option value="">لم يدفع - سجّل دفع</option>${METHODS.map(m=>`<option>${m}</option>`).join('')}</select>`}</td>
+ <td data-l="رسالة">${c.wa?`<a href="${waLink(c)}" target="_blank"><button class="b g">واتساب</button></a>`:'<small>لا رقم</small>'}</td>
+ <td data-l=""><button class="b s" onclick="openForm('${c.id}')">تعديل</button> <button class="b r" onclick="del('${c.id}')">حذف</button></td></tr>`).join('');
 }
 function openForm(id){editId=id||null;const c=C.find(x=>x.id==id)||{};$('fn').value=c.name||'';$('fg').value=c.grp||'';$('fl').value=c.line||'';$('fw').value=c.wa||'';$('fa').value=c.amt??'';$('fo').value=c.note||'';$('form').classList.remove('hide')}
 function closeForm(){$('form').classList.add('hide');editId=null}
