@@ -23,7 +23,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th{background:#eef3f8;padding:8px;text-align:right}td{padding:8px;border-bottom:1px solid #e5ebf1;vertical-align:middle}
 .pill{padding:4px 12px;border-radius:99px;border:0;cursor:pointer;font:inherit;color:#fff}
 .pill.y{background:#16a34a}
-.hide{display:none}small{color:#64748b}
+.hide{display:none!important}.warn{color:#b45309;font-weight:bold;font-size:13px}small{color:#64748b}
 #login{position:fixed;inset:0;background:#14532d;z-index:99;display:flex;align-items:center;justify-content:center}
 #login .card{width:310px;text-align:center}#login input{width:100%;margin-bottom:10px;text-align:center}
 #msg{position:fixed;bottom:12px;left:12px;background:#1d2a3a;color:#fff;padding:8px 14px;border-radius:8px;display:none}
@@ -45,21 +45,29 @@ table{font-size:13px}th,td{padding:6px 4px}
 @media print{header,.tabs,.row,button{display:none!important}}
 </style></head><body>
 <div id="login"><div class="card"><h3>🔒 تسجيل الدخول</h3><input id="em" type="email" placeholder="الإيميل" dir="ltr"><input id="pw" type="password" placeholder="كلمة السر" dir="ltr" onkeydown="if(event.key=='Enter')doLogin()"><button class="b g" style="width:100%" onclick="doLogin()">دخول</button><p id="le" style="color:#b91c1c"></p></div></div>
+<div id="review" class="hide" style="position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:center;justify-content:center;padding:10px"><div class="card" style="width:min(420px,100%);max-height:95vh;overflow:auto">
+<h3 id="rvname" style="margin-top:0"></h3><p id="rvhint" class="warn" style="font-size:13px"></p>
+<label>رقم واتساب العميل<br><input id="rvwa" dir="ltr" inputmode="tel" style="width:100%"></label><br><br>
+<label><input id="rvok" type="checkbox"> أكدت إن ده رقم واتساب العميل</label><br><br>
+<label>حالة الدفع<br><select id="rvst" onchange="rvChg()" style="width:100%"><option value="">— اختار —</option><option value="paid">دفع</option><option value="unpaid">لم يدفع</option></select></label><br><br>
+<div id="rvmewrap"><label>طريقة الدفع<br><select id="rvme" style="width:100%"><option value="">— اختار —</option><option>كاش</option><option>انستا</option><option>فوري</option></select></label><br><br></div>
+<label>المبلغ (ج)<br><input id="rvam" type="number" style="width:100%"></label><br><br>
+<div class="row"><button class="b g" onclick="saveReview()">تأكيد وحفظ</button><button class="b s" onclick="closeReview()">إلغاء</button></div></div></div>
 <div id="msg"></div>
 <header><span>📞 متابعة عملاء الخطوط</span><button class="b s" onclick="logout()">خروج</button></header>
 <div class="wrap">
 <div class="tabs"><button id="t1" class="on" onclick="tab(1)">العملاء والدفع</button><button id="t2" onclick="tab(2)">استيراد</button><button id="t3" onclick="tab(3)">رسالة الواتساب</button><button id="t4" onclick="tab(4)">نسخة احتياطية</button></div>
 <div id="p1">
-<div class="stats" id="stats"></div><br>
-<div class="card" style="padding:8px;overflow-x:auto"><table><thead><tr><th>المجموعة</th><th>العملاء</th><th>دفعوا</th><th>لم يدفعوا</th><th>المتبقي (ج)</th></tr></thead><tbody id="gt"></tbody></table></div>
+<div id="banner"></div><div class="stats" id="stats"></div><br>
+<div class="card" style="padding:8px;overflow-x:auto"><table><thead><tr><th>المجموعة</th><th>العملاء</th><th>دفعوا (مؤكد)</th><th>لم يدفعوا (مؤكد)</th><th>غير مؤكد</th></tr></thead><tbody id="gt"></tbody></table></div>
 <div class="card" style="padding:8px;overflow-x:auto"><table><thead><tr><th>طريقة الدفع (هذا الشهر)</th><th>عدد</th><th>المبلغ (ج)</th></tr></thead><tbody id="mt"></tbody></table></div>
 <div class="card">
 <div class="row">
 <label>الشهر: <input type="month" id="month" onchange="loadPaid()"></label>
 <input id="q" placeholder="بحث بالاسم أو الرقم" oninput="render()">
 <select id="grp" onchange="render()"><option value="">كل المجموعات</option></select>
-<select id="flt" onchange="render()"><option value="all">الكل</option><option value="unpaid">لم يدفع</option><option value="paid">دفع</option></select>
-<select id="mflt" onchange="render()"><option value="">كل طرق الدفع</option><option>كاش</option><option>انستا</option><option>فوري</option><option>غير محدد</option></select>
+<select id="flt" onchange="render()"><option value="all">الكل</option><option value="unconf">⚠ غير مؤكد</option><option value="unpaid">لم يدفع (مؤكد)</option><option value="paid">دفع (مؤكد)</option></select>
+<select id="mflt" onchange="render()"><option value="">كل طرق الدفع</option><option>كاش</option><option>انستا</option><option>فوري</option></select>
 <button class="b g" onclick="openForm()">+ إضافة عميل</button>
 <button class="b s" onclick="window.print()">طباعة</button>
 </div>
@@ -90,44 +98,69 @@ async function doLogin(){$('le').textContent='';try{await auth({email:$('em').va
 function logout(){localStorage.removeItem('llsess');S=null;C=[];P={};$('login').style.display='flex';render()}
 async function start(){$('login').style.display='none';await loadAll()}
 async function loadAll(){try{C=await api('landline_customers?select=*&order=created_at,name&limit=2000');const s=await api('landline_settings?select=tpl');TPL=(s[0]&&s[0].tpl)||DEF;$('tpl').value=TPL;await loadPaid()}catch(e){if(String(e.message)=='no'||/JWT|expired/i.test(e.message))logout();else alert('تعذر تحميل البيانات: '+e.message)}}
-async function loadPaid(){const m=$('month').value;const r=await api('landline_paid?select=customer_id,method&month=eq.'+m);P={};r.forEach(x=>P[x.customer_id]=x.method||'غير محدد');render()}
+async function loadPaid(){const m=$('month').value;const r=await api('landline_paid?select=customer_id,method,paid,amount,confirmed&month=eq.'+m);P={};r.forEach(x=>P[x.customer_id]=x);render()}
 function tab(n){for(let i=1;i<=4;i++){$('p'+i).classList.toggle('hide',i!=n);$('t'+i).classList.toggle('on',i==n)}}
 const mk=()=>$('month').value;
-const isPaid=id=>id in P;
-async function setPaid(id,method){if(!method)return;P[id]=method;render();await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:id,month:mk(),method},'resolution=merge-duplicates,return=minimal').catch(()=>{delete P[id];render()})}
-async function unpay(id){if(!confirm('إلغاء تسجيل الدفع؟'))return;const o=P[id];delete P[id];render();await api('landline_paid?customer_id=eq.'+id+'&month=eq.'+mk(),'DELETE',null,'return=minimal').catch(()=>{P[id]=o;render()})}
+const R=id=>P[id]||null;
+const confPaid=id=>{const r=R(id);return !!(r&&r.confirmed&&r.paid)};
+const confUnpaid=id=>{const r=R(id);return !!(r&&r.confirmed&&!r.paid)};
+const unconf=id=>!(R(id)&&R(id).confirmed);
+const amtOf=c=>{const r=R(c.id);return r&&r.amount!=null?+r.amount:(c.amt!=null?+c.amt:null)};
+const missing=c=>{const r=R(c.id),m=[];if(!c.wa_confirmed)m.push('رقم الواتساب');if(!(r&&r.confirmed))m.push('حالة الدفع');if(!(r&&r.confirmed&&r.amount>0))m.push('المبلغ');return m};
+const canRemind=c=>{const r=R(c.id);return !!(c.wa&&c.wa_confirmed&&r&&r.confirmed&&!r.paid&&r.amount>0)};
+
+
 function waNum(n){let d=String(n||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length==10&&d.startsWith('1'))d='20'+d;return d}
-function waLink(c){const t=TPL.replace(/{الاسم}/g,c.name).replace(/{المبلغ}/g,c.amt||'').replace(/{الشهر}/g,mk());return 'https://wa.me/'+waNum(c.wa)+'?text='+encodeURIComponent(t)}
+function waLink(c){const r=R(c.id);const t=TPL.replace(/{الاسم}/g,c.name).replace(/{المبلغ}/g,r&&r.amount!=null?r.amount:'').replace(/{الشهر}/g,mk());return 'https://wa.me/'+waNum(c.wa)+'?text='+encodeURIComponent(t)}
 const G=c=>c.grp||'بدون مجموعة';
 function render(){
  const q=$('q').value.trim(),f=$('flt').value,mf=$('mflt').value;
- let pn=0,un=0,ps=0,us=0;C.forEach(c=>{const a=+c.amt||0;if(isPaid(c.id)){pn++;ps+=a}else{un++;us+=a}});
- $('stats').innerHTML=`<div class="stat">العملاء<b>${C.length}</b></div><div class="stat paid">دفعوا<b>${pn}</b><small>${ps} ج</small></div><div class="stat unpaid">لم يدفعوا<b>${un}</b><small>${us} ج</small></div>`;
+ let pn=0,un=0,xn=0,ps=0,us=0;C.forEach(c=>{const r=R(c.id),a=r&&r.amount!=null?+r.amount:0;if(confPaid(c.id)){pn++;ps+=a}else if(confUnpaid(c.id)){un++;us+=a}else xn++});
+ $('banner').innerHTML=xn?`<div style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">⚠ <b>${xn} عميل محتاج مراجعة لشهر ${mk()}</b>: حالة الدفع والمبلغ ورقم الواتساب جايين من ملف الإكسل (تخمين) ومش مؤكدين. تذكيرات الواتساب مقفولة لحد ما تراجع كل عميل وتضغط "راجع وأكّد".</div>`:'';
+ $('stats').innerHTML=`<div class="stat">العملاء<b>${C.length}</b></div><div class="stat paid">دفعوا (مؤكد)<b>${pn}</b><small>${ps} ج</small></div><div class="stat unpaid">لم يدفعوا (مؤكد)<b>${un}</b><small>${us} ج</small></div><div class="stat" style="background:#fef3c7">غير مؤكد<b style="color:#b45309">${xn}</b></div>`;
  const gs=[...new Set(C.map(G))],gsel=$('grp'),gv=gsel.value;
  gsel.innerHTML='<option value="">كل المجموعات</option>'+gs.map(g=>`<option ${g==gv?'selected':''}>${esc(g)}</option>`).join('');
  $('gl').innerHTML=gs.map(g=>`<option value="${esc(g)}">`).join('');
- $('gt').innerHTML=gs.map(g=>{const l=C.filter(c=>G(c)==g),p=l.filter(c=>isPaid(c.id)),u=l.filter(c=>!isPaid(c.id));return `<tr><td><b>${esc(g)}</b></td><td>${l.length}</td><td style="color:#15803d">${p.length} (${p.reduce((a,c)=>a+(+c.amt||0),0)} ج)</td><td style="color:#b91c1c">${u.length}</td><td>${u.reduce((a,c)=>a+(+c.amt||0),0)}</td></tr>`}).join('');
- $('mt').innerHTML=[...METHODS,'غير محدد'].map(m=>{const l=C.filter(c=>P[c.id]==m);return `<tr><td>${m}</td><td>${l.length}</td><td>${l.reduce((a,c)=>a+(+c.amt||0),0)}</td></tr>`}).join('');
- const rows=C.filter(c=>(!q||((c.name||'')+(c.line||'')+(c.wa||'')).includes(q))&&(f=='all'||(f=='paid')==isPaid(c.id))&&(!gv||G(c)==gv)&&(!mf||P[c.id]==mf));
+ const sm=(l,fn)=>l.filter(fn).reduce((a,c)=>{const r=R(c.id);return a+(r&&r.amount!=null?+r.amount:0)},0);
+ $('gt').innerHTML=gs.map(g=>{const l=C.filter(c=>G(c)==g);const p=l.filter(c=>confPaid(c.id)),u=l.filter(c=>confUnpaid(c.id)),x=l.filter(c=>unconf(c.id));return `<tr><td><b>${esc(g)}</b></td><td>${l.length}</td><td style="color:#15803d">${p.length} (${sm(p,()=>true)} ج)</td><td style="color:#b91c1c">${u.length} (${sm(u,()=>true)} ج)</td><td style="color:#b45309">${x.length}</td></tr>`}).join('');
+ $('mt').innerHTML=[...METHODS].map(m=>{const l=C.filter(c=>confPaid(c.id)&&R(c.id).method==m);return `<tr><td>${m}</td><td>${l.length}</td><td>${sm(l,()=>true)}</td></tr>`}).join('');
+ const rows=C.filter(c=>(!q||((c.name||'')+(c.line||'')+(c.wa||'')).includes(q))&&(f=='all'||(f=='paid'&&confPaid(c.id))||(f=='unpaid'&&confUnpaid(c.id))||(f=='unconf'&&unconf(c.id)))&&(!gv||G(c)==gv)&&(!mf||(confPaid(c.id)&&R(c.id).method==mf)));
  $('empty').classList.toggle('hide',C.length>0);
- $('tb').innerHTML=rows.map((c,i)=>`<tr><td>${i+1}</td><td data-l="الاسم">${esc(c.name)}<br><small>${esc(c.note)}</small></td><td data-l="المجموعة">${esc(c.grp)}</td><td data-l="الخط">${esc(c.line)}</td><td data-l="الواتس" dir="ltr">${esc(c.wa)}</td><td data-l="المبلغ">${c.amt??''}</td>
- <td data-l="الحالة">${isPaid(c.id)?`<button class="pill y" onclick="unpay('${c.id}')">دفع ✓ ${esc(P[c.id])}</button>`:`<select onchange="setPaid('${c.id}',this.value)" style="border-color:#dc2626;color:#b91c1c"><option value="">لم يدفع - سجّل دفع</option>${METHODS.map(m=>`<option>${m}</option>`).join('')}</select>`}</td>
- <td data-l="رسالة">${c.wa?`<a href="${waLink(c)}" target="_blank"><button class="b g">واتساب</button></a>`:'<small>لا رقم</small>'}</td>
- <td data-l=""><button class="b s" onclick="openForm('${c.id}')">تعديل</button> <button class="b r" onclick="del('${c.id}')">حذف</button></td></tr>`).join('');
+ $('tb').innerHTML=rows.map((c,i)=>{const r=R(c.id);
+  const st=confPaid(c.id)?`<span class="pill y">دفع ✓ ${esc(r.method||'')}</span>`:confUnpaid(c.id)?`<span class="pill" style="background:#dc2626">لم يدفع ✓</span>`:`<span class="warn">⚠ غير مؤكد</span><br><small>${r?'من الملف: '+(r.paid?'دفع؟':'لم يدفع؟'):'لم تتم المراجعة'}</small>`;
+  const am=(r&&r.confirmed&&r.amount>0)?`${r.amount} ج ✓`:`<span class="warn">⚠ ${amtOf(c)!=null?amtOf(c)+' ج (غير مؤكد)':'المبلغ غير معروف'}</span>`;
+  const wa=c.wa?`<span dir="ltr">${esc(c.wa)}</span>${c.wa_confirmed?' ✓':'<br><span class="warn">⚠ غير مؤكد</span>'}`:'<span class="warn">لا رقم</span>';
+  const rem=canRemind(c)?`<a href="${waLink(c)}" target="_blank"><button class="b g">تذكير واتساب</button></a>`:(confPaid(c.id)?'<small>لا تذكير (دفع)</small>':`<button class="b" disabled style="background:#cbd5e1;color:#64748b;cursor:not-allowed">🔒 تذكير مقفول</button><br><small>لازم تأكد: ${missing(c).join('، ')||'—'}</small>`);
+  return `<tr><td>${i+1}</td><td data-l="الاسم">${esc(c.name)}<br><small>${esc(c.note)}</small></td><td data-l="المجموعة">${esc(c.grp)}</td><td data-l="الخط">${esc(c.line)}</td><td data-l="الواتس">${wa}</td><td data-l="المبلغ">${am}</td><td data-l="الحالة">${st}<br><button class="b s" style="margin-top:4px" onclick="openReview('${c.id}')">راجع وأكّد</button></td><td data-l="تذكير">${rem}</td><td data-l=""><button class="b s" onclick="openForm('${c.id}')">تعديل</button> <button class="b r" onclick="del('${c.id}')">حذف</button></td></tr>`}).join('');
 }
 function openForm(id){editId=id||null;const c=C.find(x=>x.id==id)||{};$('fn').value=c.name||'';$('fg').value=c.grp||'';$('fl').value=c.line||'';$('fw').value=c.wa||'';$('fa').value=c.amt??'';$('fo').value=c.note||'';$('form').classList.remove('hide')}
 function closeForm(){$('form').classList.add('hide');editId=null}
 async function saveCust(){const o={name:$('fn').value.trim(),grp:$('fg').value.trim(),line:$('fl').value.trim(),wa:$('fw').value.trim(),amt:$('fa').value===''?null:+$('fa').value,note:$('fo').value.trim()};if(!o.name)return alert('اكتب الاسم');
- if(editId){const r=await api('landline_customers?id=eq.'+editId,'PATCH',o);Object.assign(C.find(x=>x.id==editId),r[0])}else{const r=await api('landline_customers','POST',o);C.push(r[0])}
+ if(editId){const old=C.find(x=>x.id==editId);if((old.wa||'')!=o.wa)o.wa_confirmed=false;const r=await api('landline_customers?id=eq.'+editId,'PATCH',o);Object.assign(C.find(x=>x.id==editId),r[0])}else{const r=await api('landline_customers','POST',o);C.push(r[0])}
  closeForm();render();toast('تم الحفظ')}
 async function del(id){if(!confirm('حذف العميل؟'))return;await api('landline_customers?id=eq.'+id,'DELETE',null,'return=minimal');C=C.filter(c=>c.id!=id);delete P[id];render()}
+
+let rvId=null;
+function openReview(id){rvId=id;const c=C.find(x=>x.id==id),r=R(id);$('rvname').textContent=c.name+' - شهر '+mk();$('rvwa').value=c.wa||'';$('rvst').value=r?(r.paid?'paid':'unpaid'):'';$('rvme').value=(r&&r.method)||'';$('rvam').value=r&&r.amount!=null?r.amount:(c.amt??'');$('rvok').checked=!!c.wa_confirmed;$('rvhint').textContent=r&&!r.confirmed?'القيم دي جاية من ملف الإكسل (تخمين). راجعها وصحّحها.':(r?'':'مفيش بيانات لهذا الشهر: اختار الحالة بنفسك.');rvChg();$('review').classList.remove('hide')}
+function rvChg(){$('rvmewrap').style.display=$('rvst').value=='paid'?'block':'none'}
+function closeReview(){$('review').classList.add('hide');rvId=null}
+async function saveReview(){const c=C.find(x=>x.id==rvId);const wa=$('rvwa').value.trim(),st=$('rvst').value,me=$('rvme').value,am=parseFloat($('rvam').value);
+ if(waNum(wa).length<11)return alert('اكتب رقم واتساب صحيح');
+ if(!$('rvok').checked)return alert('لازم تأكد إن ده رقم واتساب العميل');
+ if(!st)return alert('اختار حالة الدفع: دفع أو لم يدفع');
+ if(st=='paid'&&!me)return alert('اختار طريقة الدفع');
+ if(!(am>0))return alert('اكتب المبلغ (أكبر من صفر)');
+ const m=mk();
+ const rc=await api('landline_customers?id=eq.'+c.id,'PATCH',{wa,wa_confirmed:true});Object.assign(c,rc[0]);
+ const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:c.id,month:m,paid:st=='paid',method:st=='paid'?me:null,amount:am,confirmed:true},'resolution=merge-duplicates,return=representation');
+ P[c.id]=rr[0];closeReview();render();toast('تم التأكيد')}
 async function saveTpl(){TPL=$('tpl').value;await api('landline_settings?on_conflict=owner','POST',{tpl:TPL},'resolution=merge-duplicates,return=minimal');toast('تم حفظ الرسالة')}
 function parseCSV(t){const rows=[];let r=[],f='',q=false;const sep=t.includes('\t')?'\t':(t.split(';').length>t.split(',').length?';':',');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}else if(ch=='"')q=true;else if(ch==sep){r.push(f);f=''}else if(ch=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(ch!='\r')f+=ch}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(r=>r.some(x=>x.trim()))}
 async function importText(t){let rows=parseCSV(t);if(!rows.length)return alert('لا توجد بيانات');if(!/\d{5}/.test(rows[0].join('')))rows.shift();
  const o=rows.filter(r=>(r[0]||'').trim()).map(r=>({name:r[0].trim(),line:(r[1]||'').trim(),wa:(r[2]||'').trim(),amt:(r[3]||'').trim()===''?null:+r[3],note:(r[4]||'').trim(),grp:(r[5]||'').trim()}));
  if(!o.length)return;const r=await api('landline_customers','POST',o);C.push(...r);render();alert('تم استيراد '+o.length+' عميل');tab(1)}
 function importFile(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f,'utf-8')}
-function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const t='\ufeff'+['الاسم,رقم الخط,رقم الواتس,المبلغ,ملاحظات,المجموعة,دفع '+mk()].concat(C.map(c=>[c.name,c.line,c.wa,c.amt,c.note,c.grp,P[c.id]||''].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='landline-'+mk()+'.csv';a.click()}
+function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const t='\ufeff'+['الاسم,رقم الخط,رقم الواتس,المبلغ,ملاحظات,المجموعة,دفع '+mk()].concat(C.map(c=>[c.name,c.line,c.wa,c.amt,c.note,c.grp,confPaid(c.id)?'دفع '+(P[c.id].method||''):confUnpaid(c.id)?'لم يدفع':'غير مؤكد'].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='landline-'+mk()+'.csv';a.click()}
 $('month').value=new Date().toISOString().slice(0,7);$('tpl').value=DEF;
 try{S=JSON.parse(localStorage.getItem('llsess'))}catch(e){}
 if(S)start();
