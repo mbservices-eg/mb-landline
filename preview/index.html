@@ -73,7 +73,7 @@ header{font-size:15px;padding:10px 12px}.wrap{padding:8px}
 </style></head><body>
 <div id="login"><div class="card"><h3>🔒 تسجيل الدخول</h3><input id="em" type="email" placeholder="الإيميل" dir="ltr"><input id="pw" type="password" placeholder="كلمة السر" dir="ltr" onkeydown="if(event.key=='Enter')doLogin()"><button class="b g" style="width:100%" onclick="doLogin()">دخول</button><p id="le" style="color:#b91c1c"></p></div></div>
 <div id="msg"></div>
-<header><span>📞 متابعة عملاء الخطوط <span class="pv">معاينة تنظيم</span></span><button class="b s" onclick="logout()">خروج</button></header>
+<header><span>📞 متابعة عملاء الخطوط <span class="pv">معاينة تنظيم</span></span><button class="b s" id="demoBtn" style="background:#64748b;color:#fff" onclick="toggleDemo()">وضع تجريبي</button> <button class="b s" onclick="logout()">خروج</button></header>
 <div class="wrap">
 <div class="tabs"><button id="t1" class="on" onclick="tab(1)">العملاء والدفع</button><button id="t2" onclick="tab(2)">استيراد</button><button id="t3" onclick="tab(3)">رسالة الواتساب</button><button id="t4" onclick="tab(4)">نسخة احتياطية</button></div>
 <div id="p1">
@@ -117,7 +117,20 @@ const SB='https://sqxhttkblxkwvxckniev.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR
 const DEF="السلام عليكم يا {الاسم}، تذكير بسيط بسداد اشتراك الخط عن شهر {الشهر} - باقة {الباقة} ({المبلغ} جنيه). شكراً لتعاملكم - مركز إم بي.";
 const METHODS=['كاش','انستا','فوري'];
 const PRICES={'70':450,'140':550,'240':750};
-let S=null,C=[],P={},ALLP=[],TPL=DEF,editId=null,stId=null,qId=null;
+let S=null,C=[],P={},ALLP=[],TPL=DEF,editId=null,stId=null,qId=null,demo=false,REAL=null;
+const DEMO_C=[
+ {id:'demo-1',name:'أحمد رضا سويلم',grp:'كرولس',line:'01273084267',wa:'01273084267',amt:550,pkg:'140',note:'باقة 140',wa_confirmed:true,due_at:new Date(Date.now()+86400000).toISOString()},
+ {id:'demo-2',name:'سفيان أبو الوفا',grp:'كرولس',line:'01276813023',wa:'01276813023',amt:750,pkg:'240',note:'باقة 240',wa_confirmed:true,due_at:new Date(Date.now()-86400000).toISOString()},
+ {id:'demo-3',name:'حسن محمد حلمى',grp:'كرولس',line:'01283758495',wa:'01283758495',amt:550,pkg:'140',note:'باقة 140',wa_confirmed:true,due_at:null},
+ {id:'demo-4',name:'إبراهيم امام',grp:'محمد',line:'01213175776',wa:'01213175776',amt:550,pkg:'140',note:'',wa_confirmed:true,due_at:null},
+ {id:'demo-5',name:'محمود عبدالنبى',grp:'محمد',line:'01213175774',wa:'01213175774',amt:null,pkg:'',note:'الباقة والمبلغ لسه مش مسجلين',wa_confirmed:false,due_at:null}
+];
+const DEMO_P={'demo-1':{customer_id:'demo-1',month:new Date().toISOString().slice(0,7),paid:true,method:'كاش',amount:550,confirmed:true},'demo-2':{customer_id:'demo-2',month:new Date().toISOString().slice(0,7),paid:false,method:null,amount:750,confirmed:true},'demo-3':{customer_id:'demo-3',month:new Date().toISOString().slice(0,7),paid:false,method:null,amount:550,confirmed:false}};
+function toggleDemo(){
+ if(!demo){REAL={C:C,P:P,ALLP:ALLP};C=DEMO_C.map(x=>Object.assign({},x));P=Object.assign({},DEMO_P);ALLP=Object.values(P).map(x=>Object.assign({},x));demo=true;$('demoBtn').textContent='إغلاق الوضع التجريبي';$('demoBtn').style.background='#f59e0b';$('demoBtn').style.color='#3b2600'}
+ else{C=REAL.C;P=REAL.P;ALLP=REAL.ALLP;REAL=null;demo=false;$('demoBtn').textContent='وضع تجريبي';$('demoBtn').style.background='#64748b';$('demoBtn').style.color='#fff'}
+ render();
+}
 const $=id=>document.getElementById(id);
 function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',2500)}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -128,7 +141,7 @@ async function doLogin(){$('le').textContent='';try{await auth({email:$('em').va
 function logout(){localStorage.removeItem('llsess');S=null;C=[];P={};ALLP=[];$('login').style.display='flex';render()}
 async function start(){$('login').style.display='none';await loadAll()}
 async function loadAll(){try{C=await api('landline_customers?select=*&order=created_at,name&limit=2000');const s=await api('landline_settings?select=tpl');TPL=(s[0]&&s[0].tpl)||DEF;$('tpl').value=TPL;await loadPaid()}catch(e){if(String(e.message)=='no'||/JWT|expired/i.test(e.message))logout();else alert('تعذر تحميل البيانات: '+e.message)}}
-async function loadPaid(){const m=$('month').value;const r=await api('landline_paid?select=customer_id,method,paid,amount,confirmed,month&limit=3000');ALLP=r||[];P={};ALLP.forEach(x=>{if(x.month===m)P[x.customer_id]=x});render()}
+async function loadPaid(){if(demo)return;const m=$('month').value;const r=await api('landline_paid?select=customer_id,method,paid,amount,confirmed,month&limit=3000');ALLP=r||[];P={};ALLP.forEach(x=>{if(x.month===m)P[x.customer_id]=x});render()}
 function tab(n){for(let i=1;i<=4;i++){$('p'+i).classList.toggle('hide',i!=n);$('t'+i).classList.toggle('on',i==n)}}
 const mk=()=>$('month').value;
 const R=id=>P[id]||null;
@@ -159,7 +172,7 @@ function render(){
   `<div class="stat ${du?'due':''}">رسائل مستحقة<b>${du}</b><small>${du?'اضغط للفلترة':'مفيش'}</small></div>`;
  $('stats').children[4].style.cursor='pointer';
  $('stats').children[4].onclick=()=>{$('flt').value='due';render()};
- $('banner').innerHTML=xn?`<div style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">⚠ <b>${xn} عميل محتاج مراجعة لشهر ${mk()}</b>: حالة الدفع والمبلغ جايين من ملف الإكسل (تخمين). اضغط على زر الحالة لتأكيد الدفع أو عدمه، أو من أيقونة الحساب عدّل المبلغ وطريقة الدفع.</div>`:'';
+ $('banner').innerHTML=(demo?`<div style="background:#fde68a;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">🧪 <b>وضع تجريبي</b>: العملاء اللي تحت بيانات شكل بس — مش محفوظة في قاعدة البيانات ومش بتتخلط بعملائك، وأي تعديل هنا مش هيتسجل.</div>`:'')+(xn?`<div style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">⚠ <b>${xn} عميل محتاج مراجعة لشهر ${mk()}</b>: حالة الدفع والمبلغ جايين من ملف الإكسل (تخمين). اضغط على زر الحالة لتأكيد الدفع أو عدمه، أو من أيقونة الحساب عدّل المبلغ وطريقة الدفع.</div>`:'';
  const gs=[...new Set(C.map(G))],gsel=$('grp'),gv=gsel.value;
  gsel.innerHTML='<option value="">كل المجموعات</option>'+gs.map(g=>`<option ${g==gv?'selected':''}>${esc(g)}</option>`).join('');
  $('gl').innerHTML=gs.map(g=>`<option value="${esc(g)}">`).join('');
@@ -193,10 +206,10 @@ function editDue(id){
  box.innerHTML=`<input type="datetime-local" id="di-${id}" value="${toLocalInput(c.due_at)}" style="font-size:12px;padding:4px;max-width:100%">
   <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap"><button class="b g" style="padding:3px 8px;font-size:12px" onclick="saveDue('${id}')">حفظ</button><button class="b r" style="padding:3px 8px;font-size:12px" onclick="clearDue('${id}')">مسح</button><button class="b s" style="padding:3px 8px;font-size:12px" onclick="render()">إلغاء</button></div>`;
 }
-async function saveDue(id){const v=$('di-'+id).value;if(!v)return clearDue(id);const iso=new Date(v).toISOString();
+async function saveDue(id){const v=$('di-'+id).value;if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}if(!v)return clearDue(id);const iso=new Date(v).toISOString();
  const r=await api('landline_customers?id=eq.'+id,'PATCH',{due_at:iso});Object.assign(C.find(x=>x.id==id),r[0]);render();toast('تم حفظ ميعاد الرسالة')}
-async function clearDue(id){const r=await api('landline_customers?id=eq.'+id,'PATCH',{due_at:null});Object.assign(C.find(x=>x.id==id),r[0]);render();toast('تم مسح الميعاد')}
-async function togglePay(id){
+async function clearDue(id){if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}const r=await api('landline_customers?id=eq.'+id,'PATCH',{due_at:null});Object.assign(C.find(x=>x.id==id),r[0]);render();toast('تم مسح الميعاد')}
+async function togglePay(id){if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
  const c=C.find(x=>x.id==id);const r=R(id);
  if(confPaid(id)){ // كان دفع -> يتحول لم يدفع
    const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:id,month:mk(),paid:false,method:null,amount:priceOf(c),confirmed:true},'resolution=merge-duplicates,return=representation');
@@ -215,7 +228,7 @@ async function togglePay(id){
 }
 function openQuick(id){qId=id;const c=C.find(x=>x.id==id),r=R(id);$('qName').textContent=c.name+' - شهر '+mk();$('qAmt').value=r&&r.amount!=null?r.amount:(c.amt??'');$('qMethod').value=(r&&r.method)||'';$('qState').value=(r&&r.confirmed&&!r.paid)?'unpaid':'paid';$('quick').classList.remove('hide')}
 function closeQuick(){$('quick').classList.add('hide');qId=null}
-async function saveQuick(){const am=parseFloat($('qAmt').value);if(!(am>0))return alert('اكتب المبلغ');const st=$('qState').value,me=$('qMethod').value;
+async function saveQuick(){const am=parseFloat($('qAmt').value);if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}if(!(am>0))return alert('اكتب المبلغ');const st=$('qState').value,me=$('qMethod').value;
  const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:qId,month:mk(),paid:st=='paid',method:st=='paid'?me:null,amount:am,confirmed:true},'resolution=merge-duplicates,return=representation');
  P[qId]=rr[0];const c=C.find(x=>x.id==qId);const need=priceOf(c)==null;if(need){const rc=await api('landline_customers?id=eq.'+c.id,'PATCH',{amt:am});Object.assign(c,rc[0])}
  closeQuick();render();toast('تم الحفظ')}
@@ -234,7 +247,7 @@ function openStmt(id){stId=id;const c=C.find(x=>x.id==id);$('stName').textConten
 function closeStmt(){$('stmtModal').classList.add('hide');stId=null}
 function openForm(id){editId=id||null;const c=C.find(x=>x.id==id)||{};$('fn').value=c.name||'';$('fg').value=c.grp||'';$('fl').value=c.line||'';$('fp').value=pkgOf(c)||'';$('fa').value=c.amt??'';$('fw').value=c.wa||'';$('fo').value=c.note||'';$('form').classList.remove('hide')}
 function closeForm(){$('form').classList.add('hide');editId=null}
-async function saveCust(){
+async function saveCust(){if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
  const pkg=$('fp').value.trim();let amt=$('fa').value===''?null:+$('fa').value;
  if(amt==null&&PRICES[pkg])amt=PRICES[pkg];
  const o={name:$('fn').value.trim(),grp:$('fg').value.trim(),line:$('fl').value.trim(),pkg:pkg,wa:$('fw').value.trim(),amt:amt,note:$('fo').value.trim()};
@@ -242,7 +255,7 @@ async function saveCust(){
  if(editId){const old=C.find(x=>x.id==editId);if((old.wa||'')!=o.wa)o.wa_confirmed=false;const r=await api('landline_customers?id=eq.'+editId,'PATCH',o);Object.assign(C.find(x=>x.id==editId),r[0])}
  else{const r=await api('landline_customers','POST',o);C.push(r[0])}
  closeForm();render();toast('تم الحفظ')}
-async function del(id){if(!confirm('حذف العميل؟'))return;await api('landline_customers?id=eq.'+id,'DELETE',null,'return=minimal');C=C.filter(c=>c.id!=id);delete P[id];closeStmt();render()}
+async function del(id){if(!confirm('حذف العميل؟'))return;if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}await api('landline_customers?id=eq.'+id,'DELETE',null,'return=minimal');C=C.filter(c=>c.id!=id);delete P[id];closeStmt();render()}
 async function saveTpl(){TPL=$('tpl').value;await api('landline_settings?on_conflict=owner','POST',{tpl:TPL},'resolution=merge-duplicates,return=minimal');toast('تم حفظ الرسالة')}
 function parseCSV(t){const rows=[];let r=[],f='',q=false;const sep=t.includes('\t')?'\t':(t.split(';').length>t.split(',').length?';':',');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}else if(ch=='"')q=true;else if(ch==sep){r.push(f);f=''}else if(ch=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(ch!='\r')f+=ch}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(r=>r.some(x=>x.trim()))}
 async function importText(t){let rows=parseCSV(t);if(!rows.length)return alert('لا توجد بيانات');if(!/\d{5}/.test(rows[0].join('')))rows.shift();
