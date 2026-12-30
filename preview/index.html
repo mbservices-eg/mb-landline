@@ -177,7 +177,7 @@ function render(){
   const tel=c.wa?`<a class="ico tel" href="tel:${esc(c.wa)}" title="اتصال بالموبايل">📞</a>`:'';
   const wa=c.wa?`<a class="ico wa" href="${waLink(c)}" target="_blank" rel="noopener" title="إرسال رسالة واتساب جاهزة">💬</a>`:`<span class="ico unk" title="لا يوجد رقم">💬</span>`;
   const due=dueOf(c);
-  const duetag=due?`<span class="duetag ${due.getTime()<=now()?'now':'ok'}">${esc(fmtDue(c))}</span> <button class="b s" style="padding:2px 8px;font-size:12px" onclick="editDue('${c.id}')">تعديل</button>`:`<button class="b s" style="padding:3px 10px;font-size:12px" onclick="editDue('${c.id}')">حدد ميعاد</button>`;
+  const duetag=due?`<span class="duetag ${due.getTime()<=now()?'now':'ok'}" dir="ltr">${esc(fmtDue(c))}</span> <button class="b s" style="padding:2px 8px;font-size:12px" onclick="editDue('${c.id}')">تعديل</button>`:`<button class="b s" style="padding:3px 10px;font-size:12px" onclick="editDue('${c.id}')">حدد ميعاد</button>`;
   return `<tr class="${cls}${isDue(c)?' due-row':''}" id="row-${c.id}">
    <td data-l="العميل">${esc(c.name)}<span class="chip">${esc(G(c))}</span><br><small>${esc(c.note||'')}</small></td>
    <td data-l="رقم الشريحة"><span dir="ltr">${esc(c.line||'-')}</span></td>
