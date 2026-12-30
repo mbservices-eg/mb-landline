@@ -47,6 +47,13 @@ td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr{animation:fade .25s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .pill{padding:4px 12px;border-radius:99px;border:0;cursor:pointer;font:inherit;color:#fff}
+.stbtn{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:11px;padding:9px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(120deg,#0b3d91,#1a73e8);box-shadow:0 3px 10px #1a73e833;transition:transform .15s,filter .15s;white-space:nowrap}
+.stbtn:hover{filter:brightness(1.07)}
+.stbtn:active{transform:scale(.96)}
+.stbtn.paid{background:linear-gradient(120deg,#0d7a4b,#16a34a);box-shadow:0 3px 10px #0d7a4b33}
+.stbtn svg{width:16px;height:16px;stroke-width:3.2}
+.undo{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:4px 2px;text-decoration:underline}
+.undo:hover{color:var(--unpaid)}
 .num{font-weight:800;color:#0b3d91;text-decoration:none;font-size:15px;letter-spacing:.2px}
 .num:hover{text-decoration:underline}
 .sim{color:var(--muted);font-size:11.5px;font-weight:600}
@@ -123,6 +130,8 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 #tbl td[data-l="رقم العميل"]{background:#f7faff!important;border-radius:10px;padding:7px 9px!important}
 #tbl td[data-l="أزرار"]::before{content:""}
 #tbl td[data-l="أزرار"] .ico{width:46px;height:46px;font-size:20px;border-radius:14px}
+#tbl td[data-l="أزرار"] .stbtn{padding:11px 20px;font-size:15.5px;border-radius:13px}
+#tbl td[data-l="أزرار"] .undo{font-size:13px}
 }
 @media print{header,.tabs,.row,button,.note{display:none!important}}
 </style></head><body>
@@ -243,7 +252,7 @@ function render(){
   `<div class="stat ${du?'s5':'s4'}"><span class="si">⏰</span>رسائل مستحقة<b>${du}</b><small>${du?'اضغط للفلترة':'مفيش'}</small></div>`;
  $('stats').children[4].style.cursor='pointer';
  $('stats').children[4].onclick=()=>{$('flt').value='due';render()};
- $('banner').innerHTML=(demo?`<div style="background:#fde68a;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">🧪 <b>وضع تجريبي</b>: العملاء اللي تحت بيانات شكل بس — مش محفوظة في قاعدة البيانات ومش بتتخلط بعملائك، وأي تعديل هنا مش هيتسجل.</div>`:'')+(xn?`<div style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">⚠ <b>${xn} عميل لسه حالة الدفع متسجلتش لشهر ${mk()}</b>: اضغط على أيقونة الحالة (؟) واختار <b>مسدد</b> (كاش / انستا / فوري) أو <b>لم يسدد</b> — بيتسجل بالمبلغ والطريقة والتاريخ.</div>`:'');
+ $('banner').innerHTML=(demo?`<div style="background:#fde68a;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">🧪 <b>وضع تجريبي</b>: العملاء اللي تحت بيانات شكل بس — مش محفوظة في قاعدة البيانات ومش بتتخلط بعملائك، وأي تعديل هنا مش هيتسجل.</div>`:'')+(xn?`<div style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">⚠ <b>${xn} عميل لسه حالة الدفع متسجلتش لشهر ${mk()}</b>: اضغط على زرار «سدد» واختار <b>مسدد</b> (كاش / انستا / فوري) أو <b>لم يسدد</b> — بيتسجل بالمبلغ والطريقة والتاريخ.</div>`:'');
  const gs=[...new Set(C.map(G))],gsel=$('grp'),gv=gsel.value;
  gsel.innerHTML='<option value="">كل المجموعات</option>'+gs.map(g=>`<option ${g==gv?'selected':''}>${esc(g)}</option>`).join('');
  $('gl').innerHTML=gs.map(g=>`<option value="${esc(g)}">`).join('');
@@ -255,9 +264,9 @@ function render(){
  $('tb').innerHTML=rows.map(c=>{
   const pr=priceOf(c);
   const cls=confPaid(c.id)?'paid-row':confUnpaid(c.id)?'unpaid-row':'unk-row';
-  const st=confPaid(c.id)?`<button class="ico pay" title="مسدد - اضغط لتعديل الدفع" onclick="togglePay('${c.id}')">${ICO.check}</button>`
-    :confUnpaid(c.id)?`<button class="ico unpay" title="لم يسدد - اضغط لتسجيل الدفع" onclick="togglePay('${c.id}')">${ICO.x}</button>`
-    :`<button class="ico unk" title="غير مؤكد - اضغط لتسجيل الدفع" onclick="togglePay('${c.id}')">${ICO.q}</button>`;
+  const st=confPaid(c.id)
+    ? `<button class="stbtn paid" title="مسدد - اضغط لتعديل الدفع" onclick="togglePay('${c.id}')">${ICO.check}<span>مسدد</span></button><button class="undo" title="تراجع: سجّله لم يسدد" onclick="unpay('${c.id}')">تراجع</button>`
+    : `<button class="stbtn" title="تسجيل دفع" onclick="togglePay('${c.id}')">سدد</button>`;
   const tel=c.wa?`<a class="ico tel" href="tel:${esc(c.wa)}" title="اتصال بالموبايل">${ICO.tel}</a>`:'';
   const wa=c.wa?`<a class="ico wa" href="${waLink(c)}" target="_blank" rel="noopener" title="إرسال رسالة واتساب جاهزة">${ICO.wa}</a>`:`<span class="ico unk" title="لا يوجد رقم">${ICO.wa}</span>`;
   const due=dueOf(c);
@@ -294,6 +303,11 @@ async function quickPay(method){
  P[qId]=rr[0];
  if(priceOf(c)==null){const rc=await api('landline_customers?id=eq.'+c.id,'PATCH',{amt:am});Object.assign(c,rc[0])}
  closeQuick();render();toast('اتسجل: مسدد ✓ — '+method+' — '+am+' ج')}
+async function unpay(id){
+ if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
+ const c=C.find(x=>x.id==id),r=R(id);
+ const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:id,month:mk(),paid:false,method:null,amount:((r&&r.amount)||priceOf(c)||null),confirmed:true,paid_at:null},'resolution=merge-duplicates,return=representation');
+ P[id]=rr[0];render();toast('اتسجل: لم يسدد')}
 async function quickUnpay(){
  if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
  const am=parseFloat($('qAmt').value);const c=C.find(x=>x.id==qId);
