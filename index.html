@@ -1,52 +1,53 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>متابعة عملاء الخطوط</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#10241d;--brand:#0b3d2e;--brand2:#127a5a;--gold:#c8a24a;--bg:#f2f6f4;--card:#fff;--paid:#0f7a58;--unpaid:#c0392b;--due:#d97706;--line:#e3ebe6;--muted:#6b7f77}
+:root{--navy:#071a4a;--brand:#0b3d91;--brand2:#1a73e8;--lt:#e8f1ff;--ink:#10213f;--bg:#f2f6fd;--card:#fff;--paid:#16a34a;--paid2:#0d7a4b;--unpaid:#dc2626;--due:#d97706;--line:#dbe5f5;--muted:#5d6f91}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Cairo',Tahoma,Arial,sans-serif;background:radial-gradient(1200px 400px at 100% 0%,#e8f1ec 0,var(--bg) 55%) fixed;color:var(--ink)}
-header{background:linear-gradient(120deg,#0a3527 0%,#0b3d2e 45%,#127a5a 100%);color:#fff;padding:16px 22px;font-size:20px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 6px 20px #0b3d2e2e;border-bottom:3px solid var(--gold);position:relative}
+body{margin:0;font-family:'Tajawal',Tahoma,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#071a4a 0%,#0b3d91 70%,#1a73e8 100%);color:#fff;padding:14px 20px;font-size:19px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 4px 18px #071a4a33;position:relative}
 header .h{display:flex;align-items:center;gap:10px}
 header .h i{width:38px;height:38px;border-radius:12px;background:#ffffff1a;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;border:1px solid #ffffff33}
 header button{font-size:13px;font-weight:600}
 header .hbtns{display:flex;gap:8px;align-items:center}
 header .hbtns button{padding:8px 12px;border-radius:10px;font-size:12.5px;box-shadow:none;white-space:nowrap}
-header .pv{background:var(--gold);color:#3b2600;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;margin-inline-start:6px}
+header .pv{background:#1a73e8;color:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;margin-inline-start:6px}
 .wrap{max-width:1180px;margin:auto;padding:16px}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.tabs button{padding:10px 18px;border:0;border-radius:12px;background:#e6eee9;color:#28473c;cursor:pointer;font:inherit;font-weight:600;transition:.18s}
-.tabs button:hover{background:#d8e6df}
-.tabs button.on{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 6px 14px #0b3d2e33}
-.card{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 2px 10px #0b3d2e12;margin-bottom:14px;border:1px solid #edf2ef}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
-.stat{background:#fff;border-radius:16px;padding:14px 14px 12px;text-align:right;box-shadow:0 2px 10px #0b3d2e12;border:1px solid #edf2ef;border-inline-start:5px solid #d7e3dd;position:relative;overflow:hidden;font-size:13px;color:var(--muted);font-weight:600;transition:transform .18s}
+.tabs button{padding:10px 18px;border:0;border-radius:12px;background:#e8f1ff;color:#0b3d91;cursor:pointer;font:inherit;font-weight:700;transition:.18s}
+.tabs button:hover{background:#d3e4fd}
+.tabs button.on{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 6px 14px #0b3d9133}
+.card{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 2px 10px #0b3d910a;margin-bottom:14px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{border-radius:16px;padding:14px;text-align:right;position:relative;overflow:hidden;font-size:13.5px;font-weight:700;color:#fff;box-shadow:0 6px 18px #071a4a1f;transition:transform .18s}
 .stat:hover{transform:translateY(-2px)}
 .stat .si{float:left;font-size:20px;opacity:.9}
-.stat b{display:block;font-size:24px;margin-top:6px;color:var(--ink);font-weight:800;direction:ltr;text-align:right}
-.stat small{color:var(--muted);font-size:11px;font-weight:600}
-.paid{border-inline-start-color:var(--paid)}.paid b{color:var(--paid)}
-.unpaid{border-inline-start-color:var(--unpaid)}.unpaid b{color:var(--unpaid)}
-.due{border-inline-start-color:var(--due);background:linear-gradient(180deg,#fffbeb,#fff)}
-.due b{color:var(--due)}
-input,select,textarea{font:inherit;padding:9px 11px;border:1px solid #d5e0da;border-radius:11px;background:#fbfdfc;transition:.15s}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand2);box-shadow:0 0 0 3px #127a5a1f;background:#fff}
+.stat b{display:block;font-size:27px;line-height:1.15;margin-top:4px;color:#fff;font-weight:800;direction:ltr;text-align:right}
+.stat small{display:block;color:#ffffffd9;font-size:11.5px;font-weight:600}
+.s1{background:linear-gradient(135deg,#0b3d91,#1a73e8)}
+.s2{background:linear-gradient(135deg,#0d7a4b,#22b573)}
+.s3{background:linear-gradient(135deg,#b45309,#f59e0b)}
+.s4{background:linear-gradient(135deg,#475569,#64748b)}
+.s5{background:linear-gradient(135deg,#9b1c1c,#ef4444)}
+input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;transition:.15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand2);box-shadow:0 0 0 3px #1a73e82a;background:#fff}
 textarea{width:100%;min-height:110px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-button.b{padding:9px 16px;border:0;border-radius:11px;cursor:pointer;font:inherit;font-weight:700;background:linear-gradient(120deg,#2563eb,#1d4ed8);color:#fff;transition:.15s;box-shadow:0 3px 10px #2563eb33}
-button.b:hover{filter:brightness(1.05)}
+button.b{padding:9px 16px;border:0;border-radius:11px;cursor:pointer;font:inherit;font-weight:700;background:linear-gradient(120deg,#0b3d91,#1a73e8);color:#fff;transition:.15s;box-shadow:0 3px 10px #1a73e833}
+button.b:hover{filter:brightness(1.06)}
 button.b:active{transform:scale(.97)}
-button.g{background:linear-gradient(120deg,#159e6d,#0f7a58);box-shadow:0 3px 10px #0f7a5833}
-button.r{background:linear-gradient(120deg,#e2564a,#c0392b);box-shadow:0 3px 10px #c0392b33}
-button.s{background:linear-gradient(120deg,#7b8f87,#5d716a);box-shadow:none}
+button.g{background:linear-gradient(120deg,#0d7a4b,#22b573);box-shadow:0 3px 10px #0d7a4b33}
+button.r{background:linear-gradient(120deg,#dc2626,#9b1c1c);box-shadow:0 3px 10px #dc262633}
+button.s{background:linear-gradient(120deg,#64748b,#475569);box-shadow:none}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}
-th{background:#eef4f1;padding:11px 8px;text-align:right;font-size:13px;font-weight:800;color:#3c5a4f;border-bottom:2px solid #dbe7e1}
+th{background:#eef3fb;padding:11px 8px;text-align:right;font-size:13px;font-weight:800;color:#0b3d91;border-bottom:2px solid var(--line)}
 th:first-child{border-radius:0 12px 0 0}th:last-child{border-radius:12px 0 0 0}
 td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr{animation:fade .25s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .pill{padding:4px 12px;border-radius:99px;border:0;cursor:pointer;font:inherit;color:#fff}
-.chip{display:inline-block;background:#eef4f1;color:#4a6b5e;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:700;margin-inline-start:5px;border:1px solid #dbe7e1}
+.chip{display:inline-block;background:#e8f1ff;color:#0b3d91;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:700;margin-inline-start:5px;border:1px solid #d3e4fd}
 .acts{display:flex;gap:7px;align-items:center;flex-wrap:nowrap}
 .ico svg{display:block}
 .ico{width:40px;height:40px;border-radius:12px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;padding:0;transition:transform .15s,filter .15s;text-decoration:none;box-shadow:0 2px 8px #00000014}
@@ -57,26 +58,39 @@ tbody tr{animation:fade .25s ease both}
 .ico.pay{background:linear-gradient(140deg,#17b37f,#0f7a58);color:#fff}
 .ico.unpay{background:linear-gradient(140deg,#ef5b4c,#c0392b);color:#fff}
 .ico.unk{background:linear-gradient(140deg,#fbbf24,#d97706);color:#3b2600}
-.ico.acc{background:linear-gradient(140deg,#e8eef2,#cfd9df);color:#1d2a3a}
-tr.paid-row td{background:#f4fbf7}
-tr.unpaid-row td{background:#fdf5f4}
-tr.unk-row td{background:#fffaef}
-tr.due-row td{box-shadow:inset 0 2px 0 #f0b429}
+.ico.acc{background:linear-gradient(140deg,#e8f1ff,#d3e4fd);color:#0b3d91}
+tr.paid-row td{background:#e7f9ef}
+tr.unpaid-row td{background:#fef2f2}
+tr.unk-row td{background:#fffbeb}
+tr.paid-row{box-shadow:inset 5px 0 0 var(--paid)}
+tr.unpaid-row{box-shadow:inset 5px 0 0 var(--unpaid)}
+tr.unk-row{box-shadow:inset 5px 0 0 var(--due)}
+tr.paid-row td[data-l="العميل"]{color:#0d7a4b}
+tr.paid-row td[data-l="العميل"] .chip{background:#d7f5e4;color:#0d7a4b;border-color:#a9e8c4}
 tbody tr:hover td{filter:brightness(.985)}
 .hide{display:none!important}.warn{color:#b45309;font-weight:800;font-size:12.5px}small{color:var(--muted)}
-.note{background:linear-gradient(120deg,#eef7ff,#f6fbff);border:1px solid #cfe3f7;color:#1e3a8a;border-radius:14px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;font-weight:600}
+.note{background:#e8f1ff;border:1px solid #d3e4fd;color:#0b3d91;border-radius:14px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;font-weight:600}
 .duebox{font-size:13px}
 .duetag{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800}
 .duetag.ok{background:#e8eef2;color:#334155}
 .duetag.now{background:linear-gradient(120deg,#fbbf24,#d97706);color:#fff}
-#login{position:fixed;inset:0;background:linear-gradient(150deg,#0a3527,#127a5a);z-index:99;display:flex;align-items:center;justify-content:center}
+#login{position:fixed;inset:0;background:linear-gradient(150deg,#071a4a,#1a73e8);z-index:99;display:flex;align-items:center;justify-content:center}
 #login .card{width:320px;text-align:center;border-radius:18px}
 #login input{width:100%;margin-bottom:10px;text-align:center}
-#msg{position:fixed;bottom:14px;left:14px;background:#10241d;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:200;box-shadow:0 8px 24px #0003;font-weight:600}
-.modal{position:fixed;inset:0;background:#0b1f1833;backdrop-filter:blur(2px);z-index:50;display:flex;align-items:center;justify-content:center;padding:10px}
+#msg{position:fixed;bottom:14px;left:14px;background:#071a4a;color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:200;box-shadow:0 8px 24px #0003;font-weight:600}
+.modal{position:fixed;inset:0;background:#071a4a4d;backdrop-filter:blur(2px);z-index:50;display:flex;align-items:center;justify-content:center;padding:10px}
 .modal .card{width:min(580px,100%);max-height:94vh;overflow:auto;margin:0;border-radius:18px}
 .stmt{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .stmt th,.stmt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}
+.paypick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.paybtn{border:0;border-radius:14px;padding:14px 6px;font:inherit;font-weight:800;font-size:15px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 4px 14px #0000001f;transition:transform .15s,filter .15s}
+.paybtn span{font-size:24px;line-height:1}
+.paybtn:hover{filter:brightness(1.07)}
+.paybtn:active{transform:scale(.95)}
+.paybtn.cash{background:linear-gradient(140deg,#0d7a4b,#22b573)}
+.paybtn.insta{background:linear-gradient(140deg,#b0347a,#e1306c)}
+.paybtn.fawry{background:linear-gradient(140deg,#b45309,#f59e0b)}
+.qhint{font-size:12.5px;color:var(--muted);margin:0 0 10px}
 html,body{max-width:100%;overflow-x:hidden}
 .card{max-width:100%}
 @media(max-width:760px){
@@ -93,15 +107,15 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 #tbl{font-size:14px}
 #tbl thead{display:none}
 #tbl,#tbl tbody,#tbl tr,#tbl td{display:block;width:100%}
-#tbl tr{border:1px solid #e3ebe6;border-radius:16px;padding:10px 12px;margin-bottom:12px;background:#fff;box-shadow:0 3px 12px #0b3d2e12;border-inline-start:5px solid #d7e3dd}
-#tbl tr.paid-row{border-inline-start-color:var(--paid)}
-#tbl tr.unpaid-row{border-inline-start-color:var(--unpaid)}
-#tbl tr.unk-row{border-inline-start-color:var(--due)}
+#tbl tr{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:12px;background:#fff;box-shadow:0 3px 12px #0b3d910f;border-inline-start:5px solid #cbd8ef}
+#tbl tr.paid-row{border-inline-start-color:var(--paid);background:#f0fbf5}
+#tbl tr.unpaid-row{border-inline-start-color:var(--unpaid);background:#fff6f6}
+#tbl tr.unk-row{border-inline-start-color:var(--due);background:#fffdf5}
 #tbl td{border:0;padding:5px 2px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:none!important}
 #tbl td::before{content:attr(data-l);color:var(--muted);font-size:11.5px;flex:none;font-weight:700}
-#tbl td[data-l="العميل"]{font-weight:800;font-size:17px;border-bottom:1px dashed #e3ebe6;padding-bottom:8px;margin-bottom:6px;display:block;text-align:right}
+#tbl td[data-l="العميل"]{font-weight:800;font-size:17px;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:6px;display:block;text-align:right}
 #tbl td[data-l="العميل"]::before{content:""}
-#tbl td[data-l="أزرار"]{justify-content:flex-start;gap:12px;margin-top:6px;padding-top:8px;border-top:1px dashed #e3ebe6}
+#tbl td[data-l="أزرار"]{justify-content:flex-start;gap:12px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
 #tbl td[data-l="أزرار"]::before{content:""}
 #tbl td[data-l="أزرار"] .ico{width:46px;height:46px;font-size:20px;border-radius:14px}
 }
@@ -137,17 +151,24 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 <div id="empty" class="hide" style="text-align:center;padding:20px;color:#64748b">لا يوجد عملاء.</div>
 </div></div>
 <div id="p2" class="hide card"><h3>استيراد</h3>
-<p>الصق جدول من إكسل (الأعمدة: الاسم، رقم الشريحة، رقم العميل، المبلغ، ملاحظات، المجموعة) أو اختر ملف CSV.</p>
+<p>الصق جدول من إكسل (الأعمدة: الاسم، رقم الشريحة، رقم العميل، المبلغ، ملاحظات، المجموعة، الباقة) أو اختر ملف CSV.</p>
 <textarea id="paste"></textarea><div class="row"><button class="b g" onclick="importText($('paste').value)">استيراد</button><input type="file" accept=".csv,.txt" onchange="importFile(this)"></div></div>
 <div id="p3" class="hide card"><h3>نص رسالة التذكير</h3><p>{الاسم} و {الباقة} و {المبلغ} و {الشهر} بيتبدلوا تلقائي.</p><textarea id="tpl" onchange="saveTpl()"></textarea><small>بيتحفظ لما تضغط خارج الخانة.</small></div>
 <div id="p4" class="hide card"><h3>نسخة احتياطية</h3><p>بياناتك محفوظة تلقائي على السيرفر بتسجيل دخولك. ده تنزيل نسخة CSV إضافية لو حبيت.</p><button class="b" onclick="exportCsv()">تنزيل CSV</button></div>
 </div>
 <div id="stmtModal" class="modal hide"><div class="card"><h3 id="stName" style="margin-top:0"></h3><div id="stBody"></div><div class="row" style="margin-top:12px"><button class="b" onclick="openForm(stId)">تعديل بيانات العميل</button><button class="b r" onclick="del(stId)">حذف العميل</button><button class="b s" onclick="closeStmt()">إغلاق</button></div></div></div>
-<div id="quick" class="modal hide"><div class="card"><h3 id="qName" style="margin-top:0"></h3>
-<label>المبلغ (ج)<br><input id="qAmt" type="number" style="width:100%"></label><br><br>
-<label>طريقة الدفع<br><select id="qMethod" style="width:100%"><option value="">— اختار —</option><option>كاش</option><option>انستا</option><option>فوري</option></select></label><br><br>
-<label>حالة الشهر<br><select id="qState" style="width:100%"><option value="paid">دفع</option><option value="unpaid">لم يدفع</option></select></label><br><br>
-<div class="row"><button class="b g" onclick="saveQuick()">حفظ</button><button class="b s" onclick="closeQuick()">إلغاء</button></div></div></div>
+<div id="quick" class="modal hide"><div class="card" style="width:min(440px,100%)">
+<h3 id="qName" style="margin:0 0 4px"></h3>
+<p class="qhint" id="qNow"></p>
+<p class="qhint">اضغط طريقة الدفع — هيتسجل <b>مسدد</b> بالمبلغ والطريقة وتاريخ النهاردة.</p>
+<label style="font-size:13px;font-weight:800">المبلغ (ج)<br><input id="qAmt" type="number" style="width:100%;margin-top:4px" inputmode="decimal"></label>
+<div class="paypick">
+<button class="paybtn cash" onclick="quickPay('كاش')"><span>💵</span>كاش</button>
+<button class="paybtn insta" onclick="quickPay('انستا')"><span>📲</span>انستا</button>
+<button class="paybtn fawry" onclick="quickPay('فوري')"><span>🏪</span>فوري</button>
+</div>
+<div class="row" style="margin-top:12px"><button class="b s" onclick="quickUnpay()">لم يسدد</button><button class="b s" onclick="closeQuick()">إلغاء</button></div>
+</div></div>
 <script>
 const SB='https://sqxhttkblxkwvxckniev.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxeGh0dGtibHhrd3Z4Y2tuaWV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MzQ3MDcsImV4cCI6MjExMTMxMDcwN30.mdCY56cK6M_eD9OGzvT7lCJOQj5jFrTyVR5M92DnBUw';
 const DEF="السلام عليكم يا {الاسم}، تذكير بسيط بسداد اشتراك الخط عن شهر {الشهر} - باقة {الباقة} ({المبلغ} جنيه). شكراً لتعاملكم - مركز إم بي.";
@@ -185,7 +206,7 @@ async function doLogin(){$('le').textContent='';try{await auth({email:$('em').va
 function logout(){localStorage.removeItem('llsess');S=null;C=[];P={};ALLP=[];$('login').style.display='flex';render()}
 async function start(){$('login').style.display='none';await loadAll()}
 async function loadAll(){try{C=await api('landline_customers?select=*&order=created_at,name&limit=2000');const s=await api('landline_settings?select=tpl');TPL=(s[0]&&s[0].tpl)||DEF;$('tpl').value=TPL;await loadPaid()}catch(e){if(String(e.message)=='no'||/JWT|expired/i.test(e.message))logout();else alert('تعذر تحميل البيانات: '+e.message)}}
-async function loadPaid(){if(demo)return;const m=$('month').value;const r=await api('landline_paid?select=customer_id,method,paid,amount,confirmed,month&limit=3000');ALLP=r||[];P={};ALLP.forEach(x=>{if(x.month===m)P[x.customer_id]=x});render()}
+async function loadPaid(){if(demo)return;const m=$('month').value;const r=await api('landline_paid?select=customer_id,method,paid,amount,confirmed,month,paid_at&limit=3000');ALLP=r||[];P={};ALLP.forEach(x=>{if(x.month===m)P[x.customer_id]=x});render()}
 function tab(n){for(let i=1;i<=4;i++){$('p'+i).classList.toggle('hide',i!=n);$('t'+i).classList.toggle('on',i==n)}}
 const mk=()=>$('month').value;
 const R=id=>P[id]||null;
@@ -203,17 +224,18 @@ const dueOf=c=>c.due_at?new Date(c.due_at):null;
 const isDue=c=>{const d=dueOf(c);return !!(d&&d.getTime()<=now())};
 function fmtDue(c){const d=dueOf(c);if(!d)return '';const p=n=>String(n).padStart(2,'0');return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
 function toLocalInput(iso){if(!iso)return '';const d=new Date(iso);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
+function fmtDate(iso){if(!iso)return '—';const d=new Date(iso);const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()}
 function render(){
  const q=$('q').value.trim(),f=$('flt').value,mf=$('mflt').value;
  let pn=0,un=0,xn=0,ps=0,us=0,du=0;
  C.forEach(c=>{const a=priceOf(c)||0;if(confPaid(c.id)){pn++;ps+=a}else if(confUnpaid(c.id)){un++;us+=a}else xn++;if(isDue(c))du++});
  const total=ps;
  $('stats').innerHTML=
-  `<div class="stat paid"><span class="si">💰</span>إجمالي اللي اتحصّل<b>${total} ج</b><small>عن شهر ${mk()}</small></div>`+
-  `<div class="stat paid"><span class="si">✅</span>دفعوا<b>${pn}</b><small>عميل</small></div>`+
-  `<div class="stat unpaid"><span class="si">⏳</span>لسه ما دفعوش<b>${un}</b><small>${us} ج</small></div>`+
-  `<div class="stat"><span class="si">❓</span>غير مؤكد<b style="color:#b45309">${xn}</b></div>`+
-  `<div class="stat ${du?'due':''}"><span class="si">⏰</span>رسائل مستحقة<b>${du}</b><small>${du?'اضغط للفلترة':'مفيش'}</small></div>`;
+  `<div class="stat s1"><span class="si">💰</span>إجمالي اللي اتحصّل<b>${total} ج</b><small>عن شهر ${mk()}</small></div>`+
+  `<div class="stat s2"><span class="si">✅</span>دفعوا<b>${pn}</b><small>عميل</small></div>`+
+  `<div class="stat s3"><span class="si">⏳</span>لسه ما دفعوش<b>${un}</b><small>${us} ج</small></div>`+
+  `<div class="stat s4"><span class="si">❓</span>غير مؤكد<b>${xn}</b></div>`+
+  `<div class="stat ${du?'s5':'s4'}"><span class="si">⏰</span>رسائل مستحقة<b>${du}</b><small>${du?'اضغط للفلترة':'مفيش'}</small></div>`;
  $('stats').children[4].style.cursor='pointer';
  $('stats').children[4].onclick=()=>{$('flt').value='due';render()};
  $('banner').innerHTML=(demo?`<div style="background:#fde68a;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">🧪 <b>وضع تجريبي</b>: العملاء اللي تحت بيانات شكل بس — مش محفوظة في قاعدة البيانات ومش بتتخلط بعملائك، وأي تعديل هنا مش هيتسجل.</div>`:'')+(xn?`<div style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">⚠ <b>${xn} عميل محتاج مراجعة لشهر ${mk()}</b>: حالة الدفع والمبلغ جايين من ملف الإكسل (تخمين). اضغط على زر الحالة لتأكيد الدفع أو عدمه، أو من أيقونة الحساب عدّل المبلغ وطريقة الدفع.</div>`:'');
@@ -253,40 +275,37 @@ function editDue(id){
 async function saveDue(id){const v=$('di-'+id).value;if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}if(!v)return clearDue(id);const iso=new Date(v).toISOString();
  const r=await api('landline_customers?id=eq.'+id,'PATCH',{due_at:iso});Object.assign(C.find(x=>x.id==id),r[0]);render();toast('تم حفظ ميعاد الرسالة')}
 async function clearDue(id){if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}const r=await api('landline_customers?id=eq.'+id,'PATCH',{due_at:null});Object.assign(C.find(x=>x.id==id),r[0]);render();toast('تم مسح الميعاد')}
-async function togglePay(id){if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
- const c=C.find(x=>x.id==id);const r=R(id);
- if(confPaid(id)){ // كان دفع -> يتحول لم يدفع
-   const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:id,month:mk(),paid:false,method:null,amount:priceOf(c),confirmed:true},'resolution=merge-duplicates,return=representation');
-   P[id]=rr[0];render();toast('اتسجل: لم يسدد');return;
- }
- if(confUnpaid(id)){ // لم يدفع -> دفع
-   const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:id,month:mk(),paid:true,method:(r&&r.method)||null,amount:priceOf(c),confirmed:true},'resolution=merge-duplicates,return=representation');
-   P[id]=rr[0];render();toast('اتسجل: سدد ✓');return;
- }
- // غير مؤكد: لو المبلغ معروف نأكد بضغطة، غير كده نسأل
- if(priceOf(c)!=null&&priceOf(c)>0){
-   const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:id,month:mk(),paid:true,method:(r&&r.method)||null,amount:priceOf(c),confirmed:true},'resolution=merge-duplicates,return=representation');
-   P[id]=rr[0];render();toast('اتسجل: سدد ✓');return;
- }
- openQuick(id);
-}
-function openQuick(id){qId=id;const c=C.find(x=>x.id==id),r=R(id);$('qName').textContent=c.name+' - شهر '+mk();$('qAmt').value=r&&r.amount!=null?r.amount:(c.amt??'');$('qMethod').value=(r&&r.method)||'';$('qState').value=(r&&r.confirmed&&!r.paid)?'unpaid':'paid';$('quick').classList.remove('hide')}
+async function togglePay(id){if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}openQuick(id)}
+function openQuick(id){qId=id;const c=C.find(x=>x.id==id),r=R(id);
+ $('qName').textContent=(confPaid(id)?'تعديل دفع: ':'تسجيل دفع: ')+c.name;
+ $('qNow').innerHTML='شهر '+mk()+(confPaid(id)?' — الحالي: <b style="color:#0d7a4b">مسدد'+(r&&r.method?' ('+esc(r.method)+')':'')+'</b>'+(r&&r.paid_at?' بتاريخ '+fmtDate(r.paid_at):''):confUnpaid(id)?' — الحالي: <b style="color:#dc2626">لم يسدد</b>':' — الحالي: <b style="color:#b45309">غير مؤكد</b>');
+ $('qAmt').value=(r&&r.amount!=null)?r.amount:(priceOf(c)??'');
+ $('quick').classList.remove('hide')}
 function closeQuick(){$('quick').classList.add('hide');qId=null}
-async function saveQuick(){const am=parseFloat($('qAmt').value);if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}if(!(am>0))return alert('اكتب المبلغ');const st=$('qState').value,me=$('qMethod').value;
- const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:qId,month:mk(),paid:st=='paid',method:st=='paid'?me:null,amount:am,confirmed:true},'resolution=merge-duplicates,return=representation');
- P[qId]=rr[0];const c=C.find(x=>x.id==qId);const need=priceOf(c)==null;if(need){const rc=await api('landline_customers?id=eq.'+c.id,'PATCH',{amt:am});Object.assign(c,rc[0])}
- closeQuick();render();toast('تم الحفظ')}
+async function quickPay(method){
+ if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
+ const am=parseFloat($('qAmt').value);if(!(am>0))return alert('اكتب المبلغ');
+ const c=C.find(x=>x.id==qId);
+ const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:qId,month:mk(),paid:true,method:method,amount:am,confirmed:true,paid_at:new Date().toISOString()},'resolution=merge-duplicates,return=representation');
+ P[qId]=rr[0];
+ if(priceOf(c)==null){const rc=await api('landline_customers?id=eq.'+c.id,'PATCH',{amt:am});Object.assign(c,rc[0])}
+ closeQuick();render();toast('اتسجل: مسدد ✓ — '+method+' — '+am+' ج')}
+async function quickUnpay(){
+ if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
+ const am=parseFloat($('qAmt').value);const c=C.find(x=>x.id==qId);
+ const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:qId,month:mk(),paid:false,method:null,amount:(am>0?am:(priceOf(c)??null)),confirmed:true,paid_at:null},'resolution=merge-duplicates,return=representation');
+ P[qId]=rr[0];closeQuick();render();toast('اتسجل: لم يسدد')}
 function openStmt(id){stId=id;const c=C.find(x=>x.id==id);$('stName').textContent='حساب: '+c.name;
  const rows=ALLP.filter(x=>x.customer_id==id).sort((a,b)=>b.month.localeCompare(a.month));
  let paid=0,unpaid=0;
  const body=rows.map(x=>{const v=x.amount!=null?+x.amount:(priceOf(c)||0);if(x.paid){if(x.confirmed)paid+=v}else{if(x.confirmed)unpaid+=v}
-  return `<tr><td>${esc(x.month)}</td><td>${x.paid?'<span style="color:#15803d;font-weight:bold">دفع ✓</span>':'<span style="color:#b91c1c;font-weight:bold">لم يدفع ✗</span>'}${x.confirmed?'':' <small>(غير مؤكد)</small>'}</td><td>${esc(x.method||'-')}</td><td>${x.amount!=null?x.amount+' ج':'<small>—</small>'}</td></tr>`}).join('');
+  return `<tr><td>${esc(x.month)}</td><td>${x.paid?'<span style="color:#0d7a4b;font-weight:bold">مسدد ✓</span>':'<span style="color:#dc2626;font-weight:bold">لم يسدد ✗</span>'}${x.confirmed?'':' <small>(غير مؤكد)</small>'}</td><td>${esc(x.method||'-')}</td><td>${x.paid?fmtDate(x.paid_at):'—'}</td><td>${x.amount!=null?x.amount+' ج':'<small>—</small>'}</td></tr>`}).join('');
  const pr=priceOf(c);
  $('stBody').innerHTML=`<p style="margin:4px 0"><b>رقم الشريحة:</b> <span dir="ltr">${esc(c.line||'-')}</span> &nbsp; <b>الباقة:</b> ${pkgOf(c)?esc(pkgOf(c)):'—'} &nbsp; <b>سعر الباقة:</b> ${pr!=null?pr+' ج':'غير معروف'}</p>
  <p style="margin:4px 0"><b>رقم العميل / واتساب:</b> <span dir="ltr">${esc(c.wa||'-')}</span> ${c.wa_confirmed?'✓':'<span class="warn">⚠ غير مؤكد</span>'}</p>
- <table class="stmt"><thead><tr><th>الشهر</th><th>الحالة</th><th>طريقة الدفع</th><th>المبلغ</th></tr></thead><tbody>${body||'<tr><td colspan="4">مفيش حركات مسجلة</td></tr>'}</tbody></table>
+ <table class="stmt"><thead><tr><th>الشهر</th><th>الحالة</th><th>الطريقة</th><th>التاريخ</th><th>المبلغ</th></tr></thead><tbody>${body||'<tr><td colspan="5">مفيش حركات مسجلة</td></tr>'}</tbody></table>
  <p style="margin-top:10px"><b>إجمالي المدفوع (مؤكد):</b> <span style="color:#15803d">${paid} ج</span><br><b>المتبقي عليه (شهور مؤكدة لم تدفع):</b> <span style="color:#b91c1c">${unpaid} ج</span><br><b>حالة شهر ${mk()}:</b> ${confPaid(id)?'دفع ✓':confUnpaid(id)?'لم يدفع ✗':'غير مؤكد'}</p>
- <div class="row"><button class="b g" onclick="togglePay('${id}');closeStmt()">تغيير حالة شهر ${mk()}</button></div>`;
+ <div class="row"><button class="b g" onclick="closeStmt();togglePay('${id}')">تسجيل دفع / تعديل شهر ${mk()}</button></div>`;
  $('stmtModal').classList.remove('hide')}
 function closeStmt(){$('stmtModal').classList.add('hide');stId=null}
 function openForm(id){editId=id||null;const c=C.find(x=>x.id==id)||{};$('fn').value=c.name||'';$('fg').value=c.grp||'';$('fl').value=c.line||'';$('fp').value=pkgOf(c)||'';$('fa').value=c.amt??'';$('fw').value=c.wa||'';$('fo').value=c.note||'';$('form').classList.remove('hide')}
@@ -303,7 +322,7 @@ async function del(id){if(!confirm('حذف العميل؟'))return;if(demo){toas
 async function saveTpl(){TPL=$('tpl').value;await api('landline_settings?on_conflict=owner','POST',{tpl:TPL},'resolution=merge-duplicates,return=minimal');toast('تم حفظ الرسالة')}
 function parseCSV(t){const rows=[];let r=[],f='',q=false;const sep=t.includes('\t')?'\t':(t.split(';').length>t.split(',').length?';':',');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}else if(ch=='"')q=true;else if(ch==sep){r.push(f);f=''}else if(ch=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(ch!='\r')f+=ch}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(r=>r.some(x=>x.trim()))}
 async function importText(t){let rows=parseCSV(t);if(!rows.length)return alert('لا توجد بيانات');if(!/\d{5}/.test(rows[0].join('')))rows.shift();
- const o=rows.filter(r=>(r[0]||'').trim()).map(r=>({name:r[0].trim(),line:(r[1]||'').trim(),wa:(r[2]||'').trim(),amt:(r[3]||'').trim()===''?null:+r[3],note:(r[4]||'').trim(),grp:(r[5]||'').trim()}));
+ const o=rows.filter(r=>(r[0]||'').trim()).map(r=>{const pkg=((r[6]||'').trim()||((r[4]||'').match(/باقة\s*([0-9]+)/)||[])[1]||'');const a=(r[3]||'').trim();const wa=(r[2]||'').trim();return {name:r[0].trim(),line:(r[1]||'').trim(),wa:wa,amt:a===''?(PRICES[pkg]??null):+a,note:(r[4]||'').trim(),grp:(r[5]||'').trim(),pkg:pkg,wa_confirmed:!!wa}});
  if(!o.length)return;const r=await api('landline_customers','POST',o);C.push(...r);render();alert('تم استيراد '+o.length+' عميل');tab(1)}
 function importFile(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f,'utf-8')}
 function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const t='\ufeff'+['الاسم,رقم الشريحة,الباقة,سعر الباقة,رقم العميل,المجموعة,ميعاد الرسالة,دفع '+mk()].concat(C.map(c=>[c.name,c.line,pkgOf(c),priceOf(c),c.wa,c.grp,fmtDue(c),confPaid(c.id)?'دفع '+(P[c.id].method||''):confUnpaid(c.id)?'لم يدفع':'غير مؤكد'].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='landline-'+mk()+'.csv';a.click()}
