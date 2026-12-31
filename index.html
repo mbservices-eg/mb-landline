@@ -223,7 +223,7 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 </div></div>
 <div id="p2" class="hide card"><h3>استيراد</h3>
 <p>الصق جدول من إكسل (الأعمدة: الاسم، رقم الشريحة، رقم العميل، المبلغ، ملاحظات، المجموعة، الباقة) أو اختر ملف CSV.</p>
-<textarea id="paste"></textarea><div class="row"><button class="b g" onclick="importText($('paste').value)">استيراد</button><input type="file" accept=".csv,.txt" onchange="importFile(this)"></div><div style="border-top:1px solid #dbe5f5;margin:14px 0 10px"></div><h4 style="margin:0 0 6px">تحديث مجموعات العملاء الحاليين</h4><p style="margin:0 0 8px;color:#5d6f91;font-size:12.5px">اكتب كل عميل في سطر لوحده: <b>اسم العميل = المجموعة</b> — بيتطبق على العميل الموجود، مش بيعمل نسخة جديدة.</p><textarea id="gpaste" placeholder="أحمد رضا سويلم = كرولس"></textarea><div class="row"><button class="b g" onclick="applyGroups($('gpaste').value)">تحديث المجموعات</button></div><div id="gout"></div></div>
+<textarea id="paste"></textarea><div class="row"><button class="b g" onclick="importText($('paste').value)">استيراد</button><input type="file" accept=".csv,.txt" onchange="importFile(this)"></div></div>
 <div id="p3" class="hide card"><h3>رسالة الواتساب</h3>
 <p style="font-size:13px;margin:0 0 10px">الإرسال من رقم المركز: <b dir="ltr">01286500130</b> — البرنامج مش بيبعت لوحده، بيفتح واتساب برسالة جاهزة وانت بتدوس إرسال.</p>
 <p style="font-size:13px">النص العام لكل العملاء — {الاسم} و {الباقة} و {المبلغ} و {الشهر} بيتبدلوا تلقائي. وتقدر تكتب رسالة خاصة لأي عميل من ملفه.</p>
@@ -499,18 +499,6 @@ async function importText(t){let rows=parseCSV(t);if(!rows.length)return alert('
  const o=rows.filter(r=>(r[0]||'').trim()).map(r=>{const pkg=((r[6]||'').trim()||((r[4]||'').match(/باقة\s*([0-9]+)/)||[])[1]||'');const a=(r[3]||'').trim();const wa=(r[2]||'').trim();return {name:r[0].trim(),line:(r[1]||'').trim(),wa:wa,amt:a===''?(PRICES[pkg]??null):+a,note:(r[4]||'').trim(),grp:(r[5]||'').trim(),pkg:pkg,wa_confirmed:!!wa}});
  if(!o.length)return;const r=await api('landline_customers','POST',o);C.push(...r);render();alert('تم استيراد '+o.length+' عميل');tab(1)}
 function importFile(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f,'utf-8')}
-const normName=s=>String(s||'').trim().replace(/\s+/g,' ').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'').toLowerCase();
-async function applyGroups(t){if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
- const lines=String(t||'').split(/\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return alert('الصق الأسطر الأول');
- let ok=0,same=0;const missing=[];
- for(const ln of lines){const m=ln.split(/\s*[=,;:\t]\s*/);if(m.length<2){missing.push(ln);continue}
-  const nm=normName(m[0]),gp=m.slice(1).join(' ').trim();if(!nm||!gp){missing.push(ln);continue}
-  const c=C.find(x=>normName(x.name)===nm);if(!c){missing.push(m[0].trim());continue}
-  if((c.grp||'')===gp){same++;continue}
-  try{const r=await api('landline_customers?id=eq.'+c.id,'PATCH',{grp:gp});Object.assign(c,r&&r[0]?r[0]:{grp:gp});ok++}catch(e){missing.push(m[0].trim())}}
- render();
- $('gout').innerHTML='<div style="margin-top:10px;font-weight:800;color:#0d7a4b">اتحدث '+ok+' عميل'+(same?' · '+same+' كانوا متسجلين بنفس المجموعة':'')+'</div>'+(missing.length?'<div style="margin-top:6px;color:#b45309;font-weight:700">مش لاقي ('+missing.length+'): '+missing.map(esc).join(' — ')+'</div>':'');
-}
 function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const t='\ufeff'+['الاسم,رقم الشريحة,الباقة,سعر الباقة,رقم العميل,المجموعة,ميعاد الرسالة,دفع '+mk()].concat(C.map(c=>[c.name,c.line,pkgOf(c),priceOf(c),c.wa,c.grp,fmtDue(c),confPaid(c.id)?'دفع '+(P[c.id].method||''):confUnpaid(c.id)?'لم يدفع':'غير مؤكد'].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='landline-'+mk()+'.csv';a.click()}
 $('month').value=new Date().toISOString().slice(0,7);$('tpl').value=DEF;
 try{S=JSON.parse(localStorage.getItem('llsess'))}catch(e){}
