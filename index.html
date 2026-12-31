@@ -210,7 +210,7 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 </div>
 <div id="form" class="hide card" style="background:#f8fafc"><div class="row">
 <label class="fld">اسم العميل<input id="fn" placeholder="اسم العميل"></label>
-<label class="fld">المجموعة<input id="fg" list="gl" placeholder="محمد / كرولس"><datalist id="gl"></datalist></label>
+<label class="fld">المجموعة<select id="fg"></select><datalist id="gl"></datalist></label>
 <label class="fld">رقم الشريحة<input id="fl" placeholder="01xxxxxxxxx" inputmode="tel" dir="ltr"></label>
 <label class="fld">الباقة<input id="fp" list="pl" placeholder="70 / 140 / 240"><datalist id="pl"><option value="70"><option value="140"><option value="240"></datalist></label>
 <label class="fld">سعر الباقة (ج)<input id="fa" type="number" placeholder="550" inputmode="decimal"></label>
@@ -425,6 +425,7 @@ function openStmt(id){
  <div class="stgrid">
   <div class="k">رقم الشريحة<b dir="ltr">${esc(simOf(c)||'—')}</b></div>
   <div class="k">رقم العميل<b dir="ltr">${custOf(c)?esc(custOf(c)):'لسه فاضي'}</b></div>
+  <div class="k">المجموعة<b>${esc(G(c))}</b></div>
   <div class="k">الباقة<b>${pkgOf(c)?esc(pkgOf(c)):'—'}</b></div>
   <div class="k">سعر الباقة<b>${pr!=null?pr+' ج':'غير معروف'}</b></div>
   <div class="k">حالة شهر ${mk()}<b style="color:${st.col}">${st.t}${st.m?' — '+esc(st.m):''}${st.d?' — '+st.d:''}</b></div>
@@ -447,7 +448,7 @@ function stEdit(id){const c=C.find(x=>x.id==id);if(!c)return;
  $('stBody').innerHTML=`
  <div class="stgrid2">
   <label class="fld">الاسم<input id="e-name" value="${esc(c.name||'')}"></label>
-  <label class="fld">المجموعة<input id="e-grp" value="${esc(c.grp||'')}" list="gl"></label>
+  <label class="fld">المجموعة<select id="e-grp">${groupOptions(c.grp||'')}</select></label>
   <label class="fld">رقم الشريحة<input id="e-line" value="${esc(simOf(c))}" inputmode="tel" dir="ltr"></label>
   <label class="fld">رقم العميل<input id="e-wa" value="${esc(custOf(c))}" inputmode="tel" dir="ltr"></label>
   <label class="fld">الباقة<input id="e-pkg" value="${esc(pkgOf(c))}" list="pl"></label>
@@ -476,7 +477,11 @@ async function stSave(id){const c=C.find(x=>x.id==id);if(!c)return;
  try{await saveSettings()}catch(e){}
  render();openStmt(id);toast('تم الحفظ')}
 function closeStmt(){$('stmtModal').classList.add('hide');stId=null}
-function openForm(id){editId=id||null;const c=C.find(x=>x.id==id)||{};$('fn').value=c.name||'';$('fg').value=c.grp||'';$('fl').value=simOf(c);$('fp').value=pkgOf(c)||'';$('fa').value=c.amt??'';$('fw').value=custOf(c);$('fo').value=c.note||'';$('form').classList.remove('hide')}
+function groupOptions(cur){const base=['','محمد','كرولس'];
+ const gs=[...new Set(C.map(c=>(c.grp||'').trim()).filter(g=>g&&g!=='بدون مجموعة'))];
+ const all=[...new Set([...base,...gs])];if(cur&&!all.includes(cur))all.push(cur);
+ return all.map(g=>'<option value="'+esc(g)+'"'+(g===(cur||'')?' selected':'')+'>'+(g?esc(g):'بدون مجموعة')+'</option>').join('')}
+function openForm(id){editId=id||null;const c=C.find(x=>x.id==id)||{};$('fn').value=c.name||'';$('fg').innerHTML=groupOptions(c.grp||'');$('fl').value=simOf(c);$('fp').value=pkgOf(c)||'';$('fa').value=c.amt??'';$('fw').value=custOf(c);$('fo').value=c.note||'';$('form').classList.remove('hide')}
 function closeForm(){$('form').classList.add('hide');editId=null}
 async function saveCust(){if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
  const pkg=$('fp').value.trim();let amt=$('fa').value===''?null:+$('fa').value;
