@@ -61,12 +61,17 @@ header .pv{background:#1a73e8;color:#fff;border-radius:99px;padding:3px 10px;fon
 .stacts .bedit{background:linear-gradient(120deg,#0b3d91,#1a73e8)}
 .stacts .bwa{background:linear-gradient(120deg,#128c7e,#25d366)}
 .stacts .btel{background:linear-gradient(120deg,#334155,#64748b)}
+.stacts .bthx{background:linear-gradient(120deg,#7c3aed,#a855f7)}
 .stgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .stgrid2 .fld{font-size:12px}
 .stsend{font-size:12px;color:var(--muted);margin:2px 0 10px;line-height:1.7}
 .stsend b{color:#0b3d91}
 .blink{background:none;border:0;color:#128c7e;font:inherit;font-weight:800;cursor:pointer;text-decoration:underline;padding:0}
 @media(max-width:760px){.stgrid2{grid-template-columns:1fr 1fr}}
+.tbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:linear-gradient(120deg,#0d7a4b,#22b573);color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #0d7a4b55;z-index:70;font-weight:800;font-size:13.5px;max-width:calc(100% - 24px)}
+.tbar .tbtn{background:#fff;color:#0d7a4b;border:0;border-radius:11px;padding:9px 14px;font:inherit;font-weight:900;cursor:pointer;white-space:nowrap}
+.tbar .tclose{background:#ffffff33;border:0;color:#fff;border-radius:10px;width:30px;height:30px;font-weight:900;cursor:pointer;flex:none}
+@media(max-width:760px){.tbar{left:10px;right:10px;transform:none;bottom:10px;font-size:13px}.tbar .tbtn{padding:9px 12px}}
 .stdel{margin-top:8px;background:none;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:760px){.stgrid{grid-template-columns:1fr 1fr}.modal .card{width:100%;max-height:92vh;border-radius:18px 18px 0 0}.modal{align-items:flex-end;padding:0}.sthead h3{font-size:16px}}
 @media(max-width:760px){.stats.cnt .stat.sel{box-shadow:0 0 0 2px #fff,0 0 0 5px #071a4a,0 8px 18px #071a4a55;transform:none}.stats.cnt .stat.sel::after{font-size:9px;padding:0 6px;bottom:4px}.fbar{font-size:12px;padding:7px 10px}}
@@ -184,6 +189,7 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 </style></head><body>
 <div id="login"><div class="card"><h3>🔒 تسجيل الدخول</h3><input id="em" type="email" placeholder="الإيميل" dir="ltr"><input id="pw" type="password" placeholder="كلمة السر" dir="ltr" onkeydown="if(event.key=='Enter')doLogin()"><button class="b g" style="width:100%" onclick="doLogin()">دخول</button><p id="le" style="color:#b91c1c"></p></div></div>
 <div id="msg"></div>
+<div id="thanksBar" class="tbar hide"><span>✅ اتسجل الدفع</span><button class="tbtn" onclick="sendThanks()">ابعت رسالة شكر</button><button class="tclose" onclick="hideThanks()" aria-label="إغلاق">✕</button></div>
 <header><span class="h"><i>📞</i> متابعة عملاء الخطوط <span class="pv">إدارة الدفع</span></span><span class="hbtns"><button class="b s" id="demoBtn" style="background:#ffffff22;color:#fff;border:1px solid #ffffff44" onclick="toggleDemo()">🧪 تجريبي</button><button class="b s" style="background:#ffffff1a;color:#fff;border:1px solid #ffffff33" onclick="logout()">خروج</button></span></header>
 <div class="wrap">
 <div class="tabs"><button id="t1" class="on" onclick="tab(1)">العملاء والدفع</button><button id="t2" onclick="tab(2)">استيراد</button><button id="t3" onclick="tab(3)">رسالة الواتساب</button><button id="t4" onclick="tab(4)">نسخة احتياطية</button></div>
@@ -219,7 +225,10 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 <div id="p3" class="hide card"><h3>رسالة الواتساب</h3>
 <p style="font-size:13px;margin:0 0 10px">الإرسال من رقم المركز: <b dir="ltr">01286500130</b> — البرنامج مش بيبعت لوحده، بيفتح واتساب برسالة جاهزة وانت بتدوس إرسال.</p>
 <p style="font-size:13px">النص العام لكل العملاء — {الاسم} و {الباقة} و {المبلغ} و {الشهر} بيتبدلوا تلقائي. وتقدر تكتب رسالة خاصة لأي عميل من ملفه.</p>
-<textarea id="tpl" onchange="saveTpl()"></textarea><small>بيتحفظ لما تضغط خارج الخانة.</small></div>
+<textarea id="tpl" onchange="saveTpl()"></textarea><small>بيتحفظ لما تضغط خارج الخانة.</small>
+<h4 style="margin:18px 0 6px">رسالة الشكر بعد السداد</h4>
+<p style="font-size:13px;margin:0 0 8px">بتظهر كزرار «ابعت رسالة شكر» بعد ما تسجل الدفع — {الاسم} و {الشهر} و {المبلغ} و {الباقة} و {رقم_المركز} بيتبدلوا تلقائي.</p>
+<textarea id="tpl2" onchange="saveThanks()"></textarea><small>بيتحفظ لما تضغط خارج الخانة.</small></div>
 <div id="p4" class="hide card"><h3>نسخة احتياطية</h3><p>بياناتك محفوظة تلقائي على السيرفر بتسجيل دخولك. ده تنزيل نسخة CSV إضافية لو حبيت.</p><button class="b" onclick="exportCsv()">تنزيل CSV</button></div>
 </div>
 <div id="stmtModal" class="modal hide" onclick="if(event.target===this)closeStmt()"><div class="card"><div class="sthead"><h3 id="stName"></h3><button class="stclose" onclick="closeStmt()" title="إغلاق" aria-label="إغلاق">✕</button></div><div id="stBody"></div></div></div>
@@ -238,6 +247,9 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 <script>
 const SB='https://sqxhttkblxkwvxckniev.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxeGh0dGtibHhrd3Z4Y2tuaWV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MzQ3MDcsImV4cCI6MjExMTMxMDcwN30.mdCY56cK6M_eD9OGzvT7lCJOQj5jFrTyVR5M92DnBUw';
 const DEF="السلام عليكم يا {الاسم}، تذكير بسيط بسداد اشتراك الخط عن شهر {الشهر} - باقة {الباقة} ({المبلغ} جنيه). شكراً لتعاملكم - مركز إم بي.";
+const DEFT="شكراً يا {الاسم} 🌟 استلمنا سداد شهر {الشهر} بمبلغ {المبلغ} جنيه (باقة {الباقة}). شكراً لثقتك في مركز إم بي — للاستفسار: {رقم_المركز}";
+const AR_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function monthName(m){const p=String(m||mk()).split('-');return (AR_M[(+p[1]||1)-1])+' '+p[0]}
 const METHODS=['كاش','انستا','فوري'];
 const CENTER='01286500130';
 const CENTER_WA=waNum(CENTER);
@@ -250,7 +262,7 @@ const ICO={
  q:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 9a3 3 0 116 0c0 2-3 2.5-3 4.5"/><circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>',
  acc:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>'};
 
-let S=null,C=[],P={},ALLP=[],TPL=DEF,MSGS={},editId=null,stId=null,qId=null,demo=false,REAL=null;
+let S=null,C=[],P={},ALLP=[],TPL=DEF,MSGS={},THANKS=DEFT,TMSGS={},editId=null,stId=null,qId=null,tId=null,tTimer=null,demo=false,REAL=null;
 const DEMO_C=[
  {id:'demo-1',name:'أحمد رضا سويلم',grp:'كرولس',line:'01273084267',wa:'01273084267',amt:550,pkg:'140',note:'باقة 140',wa_confirmed:true,due_at:new Date(Date.now()+86400000).toISOString()},
  {id:'demo-2',name:'سفيان أبو الوفا',grp:'كرولس',line:'01276813023',wa:'01276813023',amt:750,pkg:'240',note:'باقة 240',wa_confirmed:true,due_at:new Date(Date.now()-86400000).toISOString()},
@@ -274,9 +286,9 @@ async function api(path,method,body,prefer){const t=await tok();const r=await fe
 async function doLogin(){$('le').textContent='';try{await auth({email:$('em').value.trim(),password:$('pw').value},'password');$('pw').value='';start()}catch(e){$('le').textContent='الإيميل أو كلمة السر غلط'}}
 function logout(){localStorage.removeItem('llsess');S=null;C=[];P={};ALLP=[];$('login').style.display='flex';render()}
 async function start(){$('login').style.display='none';await loadAll()}
-function readSettings(raw){if(!raw)return{tpl:DEF,msgs:{}};try{const j=JSON.parse(raw);if(j&&typeof j=='object'&&(('tpl' in j)||('msgs' in j)))return{tpl:j.tpl||DEF,msgs:j.msgs||{}}}catch(e){}return{tpl:raw,msgs:{}}}
-async function saveSettings(){if(demo)return;await api('landline_settings?on_conflict=owner','POST',{tpl:JSON.stringify({tpl:TPL,msgs:MSGS})},'resolution=merge-duplicates,return=minimal')}
-async function loadAll(){try{C=await api('landline_customers?select=*&order=created_at,name&limit=2000');const s=await api('landline_settings?select=tpl');const st=readSettings(s[0]&&s[0].tpl);TPL=st.tpl;MSGS=st.msgs||{};$('tpl').value=TPL;await loadPaid()}catch(e){if(String(e.message)=='no'||/JWT|expired/i.test(e.message))logout();else alert('تعذر تحميل البيانات: '+e.message)}}
+function readSettings(raw){const d={tpl:DEF,msgs:{},thanks:DEFT,tmsgs:{}};if(!raw)return d;try{const j=JSON.parse(raw);if(j&&typeof j=='object'&&(('tpl' in j)||('msgs' in j)||('thanks' in j)))return{tpl:j.tpl||DEF,msgs:j.msgs||{},thanks:j.thanks||DEFT,tmsgs:j.tmsgs||{}}}catch(e){}d.tpl=raw;return d}
+async function saveSettings(){if(demo)return;await api('landline_settings?on_conflict=owner','POST',{tpl:JSON.stringify({tpl:TPL,msgs:MSGS,thanks:THANKS,tmsgs:TMSGS})},'resolution=merge-duplicates,return=minimal')}
+async function loadAll(){try{C=await api('landline_customers?select=*&order=created_at,name&limit=2000');const s=await api('landline_settings?select=tpl');const st=readSettings(s[0]&&s[0].tpl);TPL=st.tpl;MSGS=st.msgs||{};THANKS=st.thanks||DEFT;TMSGS=st.tmsgs||{};$('tpl').value=TPL;$('tpl2').value=THANKS;await loadPaid()}catch(e){if(String(e.message)=='no'||/JWT|expired/i.test(e.message))logout();else alert('تعذر تحميل البيانات: '+e.message)}}
 async function loadPaid(){if(demo)return;const m=$('month').value;const r=await api('landline_paid?select=customer_id,method,paid,amount,confirmed,month,paid_at&limit=3000');ALLP=r||[];P={};ALLP.forEach(x=>{if(x.month===m)P[x.customer_id]=x});render()}
 function tab(n){for(let i=1;i<=4;i++){$('p'+i).classList.toggle('hide',i!=n);$('t'+i).classList.toggle('on',i==n)}}
 const mk=()=>$('month').value;
@@ -290,7 +302,10 @@ const simOf=c=>String(c.line||'').trim()||String(c.wa||'').trim();
 const custOf=c=>{const w=String(c.wa||'').trim();return (w&&w!==simOf(c))?w:''};
 const phoneOf=c=>custOf(c)||simOf(c);
 function waNum(n){let d=String(n||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length==10&&d.startsWith('1'))d='20'+d;return d}
-function msgFor(c){const pr=priceOf(c);const t=(MSGS[c.id]&&String(MSGS[c.id]).trim())?MSGS[c.id]:TPL;return t.replace(/{الاسم}/g,c.name||'').replace(/{الباقة}/g,pkgOf(c)||'').replace(/{المبلغ}/g,pr!=null?pr:'').replace(/{الشهر}/g,mk())}
+function msgFor(c){const pr=priceOf(c);const t=(MSGS[c.id]&&String(MSGS[c.id]).trim())?MSGS[c.id]:TPL;return fillMsg(t,c,pr)}
+function fillMsg(t,c,pr){return String(t||'').replace(/{الاسم}/g,c.name||'').replace(/{الباقة}/g,pkgOf(c)||'').replace(/{المبلغ}/g,pr!=null?pr:'').replace(/{الشهر}/g,monthName(mk())).replace(/{رقم_المركز}/g,CENTER)}
+function thanksFor(c){const pr=priceOf(c);const t=(TMSGS[c.id]&&String(TMSGS[c.id]).trim())?TMSGS[c.id]:THANKS;return fillMsg(t,c,pr)}
+function thanksLink(c){return 'https://wa.me/'+waNum(phoneOf(c))+'?text='+encodeURIComponent(thanksFor(c))}
 function waLink(c){return 'https://wa.me/'+waNum(phoneOf(c))+'?text='+encodeURIComponent(msgFor(c))}
 const G=c=>c.grp||'بدون مجموعة';
 const now=()=>Date.now();
@@ -376,7 +391,7 @@ async function quickPay(method){
  const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:qId,month:mk(),paid:true,method:method,amount:am,confirmed:true,paid_at:new Date().toISOString()},'resolution=merge-duplicates,return=representation');
  P[qId]=rr[0];
  if(priceOf(c)==null){const rc=await api('landline_customers?id=eq.'+c.id,'PATCH',{amt:am});Object.assign(c,rc[0])}
- closeQuick();render();toast('اتسجل: مسدد ✓ — '+method+' — '+am+' ج')}
+ const pid=qId;closeQuick();render();toast('اتسجل: مسدد ✓ — '+method+' — '+am+' ج');offerThanks(pid)}
 async function unpay(id){
  if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
  const c=C.find(x=>x.id==id),r=R(id);
@@ -387,6 +402,9 @@ async function quickUnpay(){
  const am=parseFloat($('qAmt').value);const c=C.find(x=>x.id==qId);
  const rr=await api('landline_paid?on_conflict=customer_id,month','POST',{customer_id:qId,month:mk(),paid:false,method:null,amount:(am>0?am:(priceOf(c)??null)),confirmed:true,paid_at:null},'resolution=merge-duplicates,return=representation');
  P[qId]=rr[0];closeQuick();render();toast('اتسجل: لم يسدد')}
+function offerThanks(id){tId=id;$('thanksBar').classList.remove('hide');clearTimeout(tTimer);tTimer=setTimeout(hideThanks,25000)}
+function hideThanks(){clearTimeout(tTimer);$('thanksBar').classList.add('hide');tId=null}
+function sendThanks(){const c=C.find(x=>x.id==tId);hideThanks();if(c)window.open(thanksLink(c),'_blank')}
 function rowOpen(e,id){if(e.target.closest('a,button,input,select,textarea,label'))return;openStmt(id)}
 function openStmt(id){
  stId=id;const c=C.find(x=>x.id==id);if(!c)return;const r=R(id),pr=priceOf(c),due=dueOf(c);
@@ -413,6 +431,7 @@ function openStmt(id){
   <button class="bedit" onclick="stEdit('${id}')">تعديل البيانات</button>
   ${ph?`<a class="bwa" href="${waLink(c)}" target="_blank" rel="noopener">واتساب</a>`:''}
   ${ph?`<a class="btel" href="tel:${esc(ph)}">اتصال</a>`:''}
+  <button class="bthx" onclick="closeStmt();offerThanks('${id}')">رسالة شكر</button>
  </div>
  <p class="stsend">الإرسال من رقم المركز <b dir="ltr">${CENTER}</b> — البرنامج بيفتح واتساب برسالة جاهزة وانت بتدوس إرسال. <button class="blink" onclick="tryMsg('${id}')">جرّب الرسالة على رقمي</button></p>
  <table class="stmt"><thead><tr><th>الشهر</th><th>الحالة</th><th>الطريقة</th><th>التاريخ</th><th>المبلغ</th></tr></thead><tbody>${body||'<tr><td colspan="5">مفيش حركات مسجلة</td></tr>'}</tbody></table>
@@ -433,6 +452,8 @@ function stEdit(id){const c=C.find(x=>x.id==id);if(!c)return;
  </div>
  <label class="fld" style="margin-top:8px;flex-basis:100%">رسالة الواتساب للعميل ده<textarea id="e-msg" rows="3" style="font-weight:400;font-size:13px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;min-height:78px;width:100%" placeholder="سيبها فاضية = القالب العام">${esc(MSGS[id]||'')}</textarea></label>
  <small style="display:block;margin:-2px 0 8px">لو سبتها فاضية بيتبعت القالب العام. {الاسم} و {الباقة} و {المبلغ} و {الشهر} بيتبدلوا تلقائي.</small>
+ <label class="fld" style="margin-top:4px;flex-basis:100%">رسالة الشكر للعميل ده<textarea id="e-tmsg" rows="3" style="font-weight:400;font-size:13px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;min-height:78px;width:100%" placeholder="سيبها فاضية = قالب الشكر العام">${esc(TMSGS[id]||'')}</textarea></label>
+ <small style="display:block;margin:-2px 0 8px">بتتبعت بعد ما يسدد. فاضية = القالب العام.</small>
  <div class="stacts">
   <button class="bpay" onclick="stSave('${id}')">حفظ</button>
   <button class="bedit" onclick="openStmt('${id}')">إلغاء</button>
@@ -443,10 +464,11 @@ async function stSave(id){const c=C.find(x=>x.id==id);if(!c)return;
  const o={name:name,grp:$('e-grp').value.trim(),line:$('e-line').value.trim(),wa:$('e-wa').value.trim(),pkg:$('e-pkg').value.trim(),amt:$('e-amt').value===''?null:+$('e-amt'),note:$('e-note').value.trim()};
  if(o.amt==null&&PRICES[o.pkg])o.amt=PRICES[o.pkg];
  if((c.wa||'')!=o.wa)o.wa_confirmed=false;
- const msg=$('e-msg').value.trim();
+ const msg=$('e-msg').value.trim(),tmsg=$('e-tmsg').value.trim();
  if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return openStmt(id)}
  try{const r=await api('landline_customers?id=eq.'+id,'PATCH',o);Object.assign(c,r[0])}catch(e){return}
  if(msg)MSGS[id]=msg;else delete MSGS[id];
+ if(tmsg)TMSGS[id]=tmsg;else delete TMSGS[id];
  try{await saveSettings()}catch(e){}
  render();openStmt(id);toast('تم الحفظ')}
 function closeStmt(){$('stmtModal').classList.add('hide');stId=null}
@@ -462,6 +484,7 @@ async function saveCust(){if(demo){toast('وضع تجريبي: التعديلا�
  closeForm();render();toast('تم الحفظ')}
 async function del(id){if(!confirm('حذف العميل؟'))return;if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}await api('landline_customers?id=eq.'+id,'DELETE',null,'return=minimal');C=C.filter(c=>c.id!=id);delete P[id];closeStmt();render()}
 async function saveTpl(){TPL=$('tpl').value;await saveSettings();toast('تم حفظ الرسالة')}
+async function saveThanks(){THANKS=$('tpl2').value;await saveSettings();toast('تم حفظ رسالة الشكر')}
 function parseCSV(t){const rows=[];let r=[],f='',q=false;const sep=t.includes('\t')?'\t':(t.split(';').length>t.split(',').length?';':',');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}else if(ch=='"')q=true;else if(ch==sep){r.push(f);f=''}else if(ch=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(ch!='\r')f+=ch}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(r=>r.some(x=>x.trim()))}
 async function importText(t){let rows=parseCSV(t);if(!rows.length)return alert('لا توجد بيانات');if(!/\d{5}/.test(rows[0].join('')))rows.shift();
  const o=rows.filter(r=>(r[0]||'').trim()).map(r=>{const pkg=((r[6]||'').trim()||((r[4]||'').match(/باقة\s*([0-9]+)/)||[])[1]||'');const a=(r[3]||'').trim();const wa=(r[2]||'').trim();return {name:r[0].trim(),line:(r[1]||'').trim(),wa:wa,amt:a===''?(PRICES[pkg]??null):+a,note:(r[4]||'').trim(),grp:(r[5]||'').trim(),pkg:pkg,wa_confirmed:!!wa}});
