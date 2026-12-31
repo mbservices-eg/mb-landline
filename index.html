@@ -37,6 +37,16 @@ header .pv{background:#1a73e8;color:#fff;border-radius:99px;padding:3px 10px;fon
 .stats.cnt{grid-template-columns:repeat(4,1fr);gap:10px}
 .stats.cnt .stat{padding:11px 12px;font-size:12.5px}
 .stats.cnt .stat b{font-size:22px}
+.stats.cnt .stat.click{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;outline:0}
+.stats.cnt .stat.click:active{transform:scale(.98)}
+.stats.cnt .stat.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px #071a4a,0 10px 24px #071a4a66;transform:translateY(-3px)}
+.stats.cnt .stat.sel::after{content:"\2713 \0645\062E\062A\0627\0631";position:absolute;bottom:5px;left:6px;background:#fff;color:#0b3d91;border-radius:99px;padding:1px 8px;font-size:10px;font-weight:900;box-shadow:0 2px 6px #0002}
+.fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef4ff;border:1px solid #c9dcff;color:#0b3d91;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px;font-weight:700}
+.fbar b{color:#071a4a}
+.fbar .clear{margin-inline-start:auto;background:linear-gradient(120deg,#0b3d91,#1a73e8);color:#fff;border:0;border-radius:9px;padding:6px 13px;font:inherit;font-weight:800;cursor:pointer}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#0b3d91;flex:1 1 140px;min-width:0}
+.fld input,.fld select{width:100%}
+@media(max-width:760px){.stats.cnt .stat.sel{box-shadow:0 0 0 2px #fff,0 0 0 5px #071a4a,0 8px 18px #071a4a55;transform:none}.stats.cnt .stat.sel::after{font-size:9px;padding:0 6px;bottom:4px}.fbar{font-size:12px;padding:7px 10px}}
 .pamt{display:inline-flex;align-items:center;justify-content:center;background:#e7f8ee;color:#0d7a4b;border:1px solid #b6e6cc;border-radius:11px;padding:7px 13px;font-size:15px;font-weight:900;white-space:nowrap;direction:ltr}
 input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;transition:.15s}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand2);box-shadow:0 0 0 3px #1a73e82a;background:#fff}
@@ -134,8 +144,9 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 #tbl td[data-l="العميل"]{font-weight:800;font-size:17px;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:6px;display:block;text-align:right}
 #tbl td[data-l="العميل"]::before{content:""}
 #tbl td[data-l="أزرار"]{justify-content:flex-start;gap:12px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
-#tbl td[data-l="رقم العميل"] .num{font-size:17px}
-#tbl td[data-l="رقم العميل"]{background:#f7faff!important;border-radius:10px;padding:7px 9px!important}
+#tbl td[data-l="رقم العميل"] .num,#tbl td[data-l="رقم الشريحة"] .num{font-size:17px}
+#tbl td[data-l="رقم العميل"],#tbl td[data-l="رقم الشريحة"]{background:#f7faff!important;border-radius:10px;padding:7px 9px!important}
+.ph-empty{color:#94a3b8;font-weight:700;font-size:13px}
 #tbl td[data-l="أزرار"]::before{content:""}
 #tbl td[data-l="أزرار"] .ico{width:46px;height:46px;font-size:20px;border-radius:14px}
 #tbl td[data-l="أزرار"] .stbtn{padding:11px 20px;font-size:15.5px;border-radius:13px}
@@ -155,7 +166,8 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 <div class="tabs"><button id="t1" class="on" onclick="tab(1)">العملاء والدفع</button><button id="t2" onclick="tab(2)">استيراد</button><button id="t3" onclick="tab(3)">رسالة الواتساب</button><button id="t4" onclick="tab(4)">نسخة احتياطية</button></div>
 <div id="p1">
 <div id="banner"></div>
-<div class="stats money" id="stats"></div><div class="stats cnt" id="stats2"></div><br>
+<div class="stats money" id="stats"></div><div class="stats cnt" id="stats2"></div>
+<div class="note" style="margin-top:10px;margin-bottom:10px">💡 اضغط على أي كارت من كروت الأعداد اللي فوق (دفعوا / لسه ما دفعوش / غير مؤكد / رسائل مستحقة) يفلتر الجدول على الحالة دي — واضغط عليه تاني أو على «عرض الكل» ترجع كل العملاء.</div><br>
 <div class="note">💡 التنبيه بميعاد الرسالة جوه البرنامج بس (علامة وعدّاد). البرنامج <b>مش بيبعت</b> أي رسالة لوحده — الإرسال بيحصل لما تضغط أيقونة واتساب وتلاقي الرسالة مكتوبة جاهزة وتبعتها انت.</div>
 <div class="card" style="padding:8px;overflow-x:auto"><table><thead><tr><th>المجموعة</th><th>العملاء</th><th>دفعوا (مؤكد)</th><th>لم يدفعوا (مؤكد)</th><th>غير مؤكد</th></tr></thead><tbody id="gt"></tbody></table></div>
 <div class="card" style="padding:8px;overflow-x:auto"><table><thead><tr><th>طريقة الدفع (هذا الشهر)</th><th>عدد</th><th>المبلغ (ج)</th></tr></thead><tbody id="mt"></tbody></table></div>
@@ -170,11 +182,16 @@ header .hbtns button{padding:6px 8px;font-size:10.5px;border-radius:9px}
 <button class="b s" onclick="window.print()">طباعة</button>
 </div>
 <div id="form" class="hide card" style="background:#f8fafc"><div class="row">
-<input id="fn" placeholder="اسم العميل"><input id="fg" list="gl" placeholder="المجموعة"><datalist id="gl"></datalist>
-<input id="fl" placeholder="رقم الشريحة" inputmode="tel"><input id="fp" list="pl" placeholder="الباقة"><datalist id="pl"><option value="70"><option value="140"><option value="240"></datalist>
-<input id="fa" type="number" placeholder="سعر الباقة (ج)"><input id="fw" placeholder="رقم العميل / واتساب" inputmode="tel"><input id="fo" placeholder="ملاحظات">
+<label class="fld">اسم العميل<input id="fn" placeholder="اسم العميل"></label>
+<label class="fld">المجموعة<input id="fg" list="gl" placeholder="محمد / كرولس"><datalist id="gl"></datalist></label>
+<label class="fld">رقم الشريحة<input id="fl" placeholder="01xxxxxxxxx" inputmode="tel" dir="ltr"></label>
+<label class="fld">الباقة<input id="fp" list="pl" placeholder="70 / 140 / 240"><datalist id="pl"><option value="70"><option value="140"><option value="240"></datalist></label>
+<label class="fld">سعر الباقة (ج)<input id="fa" type="number" placeholder="550" inputmode="decimal"></label>
+<label class="fld">رقم العميل (موبايل العميل)<input id="fw" placeholder="لو لسه مش معروف سيبه فاضي" inputmode="tel" dir="ltr"></label>
+<label class="fld">ملاحظات<input id="fo" placeholder="ملاحظات"></label>
 <button class="b" onclick="saveCust()">حفظ</button><button class="b s" onclick="closeForm()">إلغاء</button></div></div>
-<div style="overflow-x:auto"><table id="tbl"><thead><tr><th>اسم العميل</th><th>رقم العميل</th><th>الباقة</th><th>سعر الباقة</th><th>أزرار</th><th>ميعاد الرسالة</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div id="fbar" class="fbar"></div>
+<div style="overflow-x:auto"><table id="tbl"><thead><tr><th>اسم العميل</th><th>رقم الشريحة</th><th>رقم العميل</th><th>الباقة</th><th>سعر الباقة</th><th>أزرار</th><th>ميعاد الرسالة</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="empty" class="hide" style="text-align:center;padding:20px;color:#64748b">لا يوجد عملاء.</div>
 </div></div>
 <div id="p2" class="hide card"><h3>استيراد</h3>
@@ -243,9 +260,12 @@ const confUnpaid=id=>{const r=R(id);return !!(r&&r.confirmed&&!r.paid)};
 const unconf=id=>!(R(id)&&R(id).confirmed);
 const pkgOf=c=>c.pkg||(String(c.note||'').match(/باقة\s*([0-9]+)/)||[])[1]||'';
 const priceOf=c=>{const r=R(c.id);if(r&&r.amount!=null&&+r.amount>0)return +r.amount;if(c.amt!=null&&+c.amt>0)return +c.amt;return PRICES[pkgOf(c)]||null};
+const simOf=c=>String(c.line||'').trim()||String(c.wa||'').trim();
+const custOf=c=>{const w=String(c.wa||'').trim();return (w&&w!==simOf(c))?w:''};
+const phoneOf=c=>custOf(c)||simOf(c);
 function waNum(n){let d=String(n||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length==10&&d.startsWith('1'))d='20'+d;return d}
 function msgFor(c){const pr=priceOf(c);return TPL.replace(/{الاسم}/g,c.name||'').replace(/{الباقة}/g,pkgOf(c)||'').replace(/{المبلغ}/g,pr!=null?pr:'').replace(/{الشهر}/g,mk())}
-function waLink(c){return 'https://wa.me/'+waNum(c.wa)+'?text='+encodeURIComponent(msgFor(c))}
+function waLink(c){return 'https://wa.me/'+waNum(phoneOf(c))+'?text='+encodeURIComponent(msgFor(c))}
 const G=c=>c.grp||'بدون مجموعة';
 const now=()=>Date.now();
 const dueOf=c=>c.due_at?new Date(c.due_at):null;
@@ -253,6 +273,8 @@ const isDue=c=>{const d=dueOf(c);return !!(d&&d.getTime()<=now())};
 function fmtDue(c){const d=dueOf(c);if(!d)return '';const p=n=>String(n).padStart(2,'0');return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
 function toLocalInput(iso){if(!iso)return '';const d=new Date(iso);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
 function fmtDate(iso){if(!iso)return '—';const d=new Date(iso);const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()}
+function setFlt(v){const s=$('flt');s.value=(s.value===v?'all':v);render()}
+function clearFlt(){$('flt').value='all';render()}
 function render(){
  const q=$('q').value.trim(),f=$('flt').value,mf=$('mflt').value;
  let pn=0,un=0,xn=0,ps=0,us=0,du=0;
@@ -265,13 +287,12 @@ function render(){
   `<div class="stat money s1"><span class="si">📋</span>المطلوب للشهر<b>${req} ج</b><small>${C.length} عميل — شهر ${mk()}${noPrice?' · '+noPrice+' من غير سعر':''}</small></div>`+
   `<div class="stat money s2"><span class="si">💰</span>اتحصّل<b>${ps} ج</b><small>${pn} عميل دفع</small></div>`+
   `<div class="stat money s3"><span class="si">⏳</span>الباقي<b>${rest} ج</b><small>${C.length-pn} عميل لسه</small></div>`;
+ const sel=v=>f==v?' sel':'';
  $('stats2').innerHTML=
-  `<div class="stat s2"><span class="si">✅</span>دفعوا<b>${pn}</b><small>عميل</small></div>`+
-  `<div class="stat s5"><span class="si">✖</span>لسه ما دفعوش<b>${un}</b><small>${us} ج</small></div>`+
-  `<div class="stat s4"><span class="si">❓</span>غير مؤكد<b>${xn}</b></div>`+
-  `<div class="stat ${du?'s5':'s4'}"><span class="si">⏰</span>رسائل مستحقة<b>${du}</b><small>${du?'اضغط للفلترة':'مفيش'}</small></div>`;
- $('stats2').children[3].style.cursor='pointer';
- $('stats2').children[3].onclick=()=>{$('flt').value='due';render()};
+  `<div class="stat s2 click${sel('paid')}" onclick="setFlt('paid')" title="اضغط لعرض اللي دفعوا بس"><span class="si">✅</span>دفعوا<b>${pn}</b><small>عميل${f=='paid'?'':' — اضغط'}</small></div>`+
+  `<div class="stat s5 click${sel('unpaid')}" onclick="setFlt('unpaid')" title="اضغط لعرض اللي لسه ما دفعوش"><span class="si">✖</span>لسه ما دفعوش<b>${un}</b><small>${us} ج${f=='unpaid'?'':' — اضغط'}</small></div>`+
+  `<div class="stat s4 click${sel('unconf')}" onclick="setFlt('unconf')" title="اضغط لعرض الحالات غير المؤكدة"><span class="si">❓</span>غير مؤكد<b>${xn}</b><small>${f=='unconf'?'مختار':'اضغط'}</small></div>`+
+  `<div class="stat ${du?'s5':'s4'} click${sel('due')}" onclick="setFlt('due')" title="اضغط لعرض الرسائل المستحقة"><span class="si">⏰</span>رسائل مستحقة<b>${du}</b><small>${du?(f=='due'?'مختار':'اضغط للفلترة'):'مفيش'}</small></div>`;
  $('banner').innerHTML=(demo?`<div style="background:#fde68a;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">🧪 <b>وضع تجريبي</b>: العملاء اللي تحت بيانات شكل بس — مش محفوظة في قاعدة البيانات ومش بتتخلط بعملائك، وأي تعديل هنا مش هيتسجل.</div>`:'')+(xn?`<div style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px">⚠ <b>${xn} عميل لسه حالة الدفع متسجلتش لشهر ${mk()}</b>: اضغط على زرار «سدد» واختار <b>مسدد</b> (كاش / انستا / فوري) أو <b>لم يسدد</b> — بيتسجل بالمبلغ والطريقة والتاريخ.</div>`:'');
  const gs=[...new Set(C.map(G))],gsel=$('grp'),gv=gsel.value;
  gsel.innerHTML='<option value="">كل المجموعات</option>'+gs.map(g=>`<option ${g==gv?'selected':''}>${esc(g)}</option>`).join('');
@@ -280,20 +301,29 @@ function render(){
  $('gt').innerHTML=gs.map(g=>{const l=C.filter(c=>G(c)==g);const p=l.filter(c=>confPaid(c.id)),u=l.filter(c=>confUnpaid(c.id)),x=l.filter(c=>unconf(c.id));return `<tr><td><b>${esc(g)}</b></td><td>${l.length}</td><td style="color:#15803d">${p.length} (${sm(p)} ج)</td><td style="color:#b91c1c">${u.length} (${sm(u)} ج)</td><td style="color:#b45309">${x.length}</td></tr>`}).join('');
  $('mt').innerHTML=[...METHODS].map(m=>{const l=C.filter(c=>confPaid(c.id)&&R(c.id).method==m);return `<tr><td>${m}</td><td>${l.length}</td><td>${sm(l)}</td></tr>`}).join('');
  const rows=C.filter(c=>(!q||((c.name||'')+(c.line||'')+(c.wa||'')+(pkgOf(c)||'')).includes(q))&&(f=='all'||(f=='paid'&&confPaid(c.id))||(f=='unpaid'&&confUnpaid(c.id))||(f=='unconf'&&unconf(c.id))||(f=='due'&&isDue(c)))&&(!gv||G(c)==gv)&&(!mf||(confPaid(c.id)&&R(c.id).method==mf)));
- $('empty').classList.toggle('hide',C.length>0);
+ const fname={paid:'دفعوا (مؤكد)',unpaid:'لسه ما دفعوش (مؤكد)',unconf:'غير مؤكد',due:'رسائل مستحقة'}[f]||'';
+ const extra=(gv?` · المجموعة: <b>${esc(gv)}</b>`:'')+(q?` · بحث: <b>${esc(q)}</b>`:'')+(mf?` · دفع: <b>${esc(mf)}</b>`:'');
+ $('fbar').innerHTML=(f=='all'
+   ? `كل العملاء: <b>${rows.length}</b> من ${C.length}${extra}`
+   : `بتشوف: <b>${fname}</b> — ظاهر <b>${rows.length}</b> من ${C.length} عميل${extra}<button class="clear" onclick="clearFlt()">عرض الكل ✕</button>`);
+ if(C.length===0)$('empty').textContent='لا يوجد عملاء.';
+ else if(!rows.length)$('empty').textContent='مفيش عملاء مطابقين للفلتر'+(f=='all'?'':' ده ('+fname+')')+' — جرّب «عرض الكل».';
+ $('empty').classList.toggle('hide',rows.length>0);
  $('tb').innerHTML=rows.map(c=>{
   const pr=priceOf(c);
   const cls=confPaid(c.id)?'paid-row':confUnpaid(c.id)?'unpaid-row':'unk-row';
   const st=confPaid(c.id)
     ? `<button class="stbtn paid" title="مسدد - اضغط لتعديل الدفع" onclick="togglePay('${c.id}')">${ICO.check}<span>مسدد</span></button><b class="pamt" title="المبلغ المسدد">${pr!=null?pr+' ج':'—'}</b><button class="undo" title="تراجع: سجّله لم يسدد" onclick="unpay('${c.id}')">تراجع</button>`
     : `<button class="stbtn" title="تسجيل دفع" onclick="togglePay('${c.id}')">سدد</button>`;
-  const tel=c.wa?`<a class="ico tel" href="tel:${esc(c.wa)}" title="اتصال بالموبايل">${ICO.tel}</a>`:'';
-  const wa=c.wa?`<a class="ico wa" href="${waLink(c)}" target="_blank" rel="noopener" title="إرسال رسالة واتساب جاهزة">${ICO.wa}</a>`:`<span class="ico unk" title="لا يوجد رقم">${ICO.wa}</span>`;
+  const ph=phoneOf(c);
+  const tel=ph?`<a class="ico tel" href="tel:${esc(ph)}" title="اتصال بالموبايل">${ICO.tel}</a>`:'';
+  const wa=ph?`<a class="ico wa" href="${waLink(c)}" target="_blank" rel="noopener" title="إرسال رسالة واتساب جاهزة">${ICO.wa}</a>`:`<span class="ico unk" title="لا يوجد رقم">${ICO.wa}</span>`;
   const due=dueOf(c);
   const duetag=due?`<span class="duetag ${due.getTime()<=now()?'now':'ok'}" dir="ltr">${esc(fmtDue(c))}</span> <button class="b s" style="padding:2px 8px;font-size:12px" onclick="editDue('${c.id}')">تعديل</button>`:`<button class="b s" style="padding:3px 10px;font-size:12px" onclick="editDue('${c.id}')">حدد ميعاد</button>`;
   return `<tr class="${cls}${isDue(c)?' due-row':''}" id="row-${c.id}">
    <td data-l="العميل">${esc(c.name)}<span class="chip">${esc(G(c))}</span><br><small>${esc(c.note||'')}</small></td>
-   <td data-l="رقم العميل"><a class="num" href="tel:${esc(c.wa||'')}" dir="ltr">${esc(c.wa||'بدون رقم')}</a>${(c.line&&c.line!=c.wa)?`<br><small class="sim" dir="ltr">شريحة ${esc(c.line)}</small>`:''}${c.wa_confirmed?'':'<br><span class="warn">⚠ غير مؤكد</span>'}</td>
+   <td data-l="رقم الشريحة"><span class="num" dir="ltr">${esc(simOf(c)||'بدون رقم')}</span>${c.wa_confirmed?'':'<br><span class="warn">⚠ غير مؤكد</span>'}</td>
+   <td data-l="رقم العميل">${custOf(c)?`<a class="num" href="tel:${esc(custOf(c))}" dir="ltr">${esc(custOf(c))}</a>`:'<span class="ph-empty">لسه فاضي</span>'}</td>
    <td data-l="الباقة">${pkgOf(c)?esc(pkgOf(c)):'<span class="warn">—</span>'}</td>
    <td data-l="سعر الباقة">${pr!=null?pr+' ج':'<span class="warn">غير معروف</span>'}</td>
    <td data-l="أزرار"><div class="acts">${tel}${wa}${st}<button class="ico acc" title="حساب العميل" onclick="openStmt('${c.id}')">${ICO.acc}</button></div></td>
@@ -340,13 +370,13 @@ function openStmt(id){stId=id;const c=C.find(x=>x.id==id);$('stName').textConten
   return `<tr><td>${esc(x.month)}</td><td>${x.paid?'<span style="color:#0d7a4b;font-weight:bold">مسدد ✓</span>':'<span style="color:#dc2626;font-weight:bold">لم يسدد ✗</span>'}${x.confirmed?'':' <small>(غير مؤكد)</small>'}</td><td>${esc(x.method||'-')}</td><td>${x.paid?fmtDate(x.paid_at):'—'}</td><td>${x.amount!=null?x.amount+' ج':'<small>—</small>'}</td></tr>`}).join('');
  const pr=priceOf(c);
  $('stBody').innerHTML=`<p style="margin:4px 0"><b>رقم الشريحة:</b> <span dir="ltr">${esc(c.line||'-')}</span> &nbsp; <b>الباقة:</b> ${pkgOf(c)?esc(pkgOf(c)):'—'} &nbsp; <b>سعر الباقة:</b> ${pr!=null?pr+' ج':'غير معروف'}</p>
- <p style="margin:4px 0"><b>رقم العميل / واتساب:</b> <span dir="ltr">${esc(c.wa||'-')}</span> ${c.wa_confirmed?'✓':'<span class="warn">⚠ غير مؤكد</span>'}</p>
+ <p style="margin:4px 0"><b>رقم الشريحة:</b> <span dir="ltr">${esc(simOf(c)||'-')}</span> ${c.wa_confirmed?'✓':'<span class="warn">⚠ غير مؤكد</span>'}<br><b>رقم العميل:</b> <span dir="ltr">${esc(custOf(c)||'لسه فاضي')}</span></p>
  <table class="stmt"><thead><tr><th>الشهر</th><th>الحالة</th><th>الطريقة</th><th>التاريخ</th><th>المبلغ</th></tr></thead><tbody>${body||'<tr><td colspan="5">مفيش حركات مسجلة</td></tr>'}</tbody></table>
  <p style="margin-top:10px"><b>إجمالي المدفوع (مؤكد):</b> <span style="color:#15803d">${paid} ج</span><br><b>المتبقي عليه (شهور مؤكدة لم تدفع):</b> <span style="color:#b91c1c">${unpaid} ج</span><br><b>حالة شهر ${mk()}:</b> ${confPaid(id)?'دفع ✓':confUnpaid(id)?'لم يدفع ✗':'غير مؤكد'}</p>
  <div class="row"><button class="b g" onclick="closeStmt();togglePay('${id}')">تسجيل دفع / تعديل شهر ${mk()}</button></div>`;
  $('stmtModal').classList.remove('hide')}
 function closeStmt(){$('stmtModal').classList.add('hide');stId=null}
-function openForm(id){editId=id||null;const c=C.find(x=>x.id==id)||{};$('fn').value=c.name||'';$('fg').value=c.grp||'';$('fl').value=c.line||'';$('fp').value=pkgOf(c)||'';$('fa').value=c.amt??'';$('fw').value=c.wa||'';$('fo').value=c.note||'';$('form').classList.remove('hide')}
+function openForm(id){editId=id||null;const c=C.find(x=>x.id==id)||{};$('fn').value=c.name||'';$('fg').value=c.grp||'';$('fl').value=simOf(c);$('fp').value=pkgOf(c)||'';$('fa').value=c.amt??'';$('fw').value=custOf(c);$('fo').value=c.note||'';$('form').classList.remove('hide')}
 function closeForm(){$('form').classList.add('hide');editId=null}
 async function saveCust(){if(demo){toast('وضع تجريبي: التعديلات هنا مش بتتحفظ');return}
  const pkg=$('fp').value.trim();let amt=$('fa').value===''?null:+$('fa').value;
