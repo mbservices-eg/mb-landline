@@ -42,6 +42,8 @@ header .pv{background:#1a73e8;color:#fff;border-radius:99px;padding:3px 10px;fon
 .stats.cnt .stat.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px #071a4a,0 10px 24px #071a4a66;transform:translateY(-3px)}
 .stats.cnt .stat.sel::after{content:"\2713 \0645\062E\062A\0627\0631";position:absolute;bottom:5px;left:6px;background:#fff;color:#0b3d91;border-radius:99px;padding:1px 8px;font-size:10px;font-weight:900;box-shadow:0 2px 6px #0002}
 .fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef4ff;border:1px solid #c9dcff;color:#0b3d91;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px;font-weight:700}
+.fbar.on{position:sticky;top:0;z-index:25;box-shadow:0 6px 16px #0b3d911f;scroll-margin-top:6px}
+.stats.cnt:has(.stat.sel) .stat.click:not(.sel){opacity:.55;filter:saturate(.7)}
 .fbar b{color:#071a4a}
 .fbar .clear{margin-inline-start:auto;background:linear-gradient(120deg,#0b3d91,#1a73e8);color:#fff;border:0;border-radius:9px;padding:6px 13px;font:inherit;font-weight:800;cursor:pointer}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#0b3d91;flex:1 1 140px;min-width:0}
@@ -314,8 +316,9 @@ const isDue=c=>{const d=dueOf(c);return !!(d&&d.getTime()<=now())};
 function fmtDue(c){const d=dueOf(c);if(!d)return '';const p=n=>String(n).padStart(2,'0');return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())}
 function toLocalInput(iso){if(!iso)return '';const d=new Date(iso);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
 function fmtDate(iso){if(!iso)return '—';const d=new Date(iso);const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()}
-function setFlt(v){const s=$('flt');s.value=(s.value===v?'all':v);render()}
-function clearFlt(){$('flt').value='all';render()}
+function scrollToList(){const b=$('fbar');if(!b)return;setTimeout(function(){let y=0;try{y=b.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop||0)-8}catch(e){return}if(y<=0)return;try{window.scrollTo({top:y,behavior:'smooth'})}catch(e){window.scrollTo(0,y)}setTimeout(function(){try{if(Math.abs((window.pageYOffset||0)-y)>40)window.scrollTo(0,y)}catch(e){}},420)},60)}
+function setFlt(v){const s=$('flt');s.value=(s.value===v?'all':v);render();scrollToList()}
+function clearFlt(){$('flt').value='all';render();scrollToList()}
 function render(){
  const q=$('q').value.trim(),f=$('flt').value,mf=$('mflt').value;
  let pn=0,un=0,xn=0,ps=0,us=0,du=0;
@@ -342,6 +345,7 @@ function render(){
  const rows=C.filter(c=>(!q||((c.name||'')+(c.line||'')+(c.wa||'')+(pkgOf(c)||'')).includes(q))&&(f=='all'||(f=='paid'&&confPaid(c.id))||(f=='unpaid'&&confUnpaid(c.id))||(f=='unconf'&&unconf(c.id))||(f=='due'&&isDue(c)))&&(!gv||G(c)==gv)&&(!mf||(confPaid(c.id)&&R(c.id).method==mf)));
  const fname={paid:'دفعوا (مؤكد)',unpaid:'لسه ما دفعوش (مؤكد)',unconf:'غير مؤكد',due:'رسائل مستحقة'}[f]||'';
  const extra=(gv?` · المجموعة: <b>${esc(gv)}</b>`:'')+(q?` · بحث: <b>${esc(q)}</b>`:'')+(mf?` · دفع: <b>${esc(mf)}</b>`:'');
+ $('fbar').classList.toggle('on',f!='all');
  $('fbar').innerHTML=(f=='all'
    ? `كل العملاء: <b>${rows.length}</b> من ${C.length}${extra}`
    : `بتشوف: <b>${fname}</b> — ظاهر <b>${rows.length}</b> من ${C.length} عميل${extra}<button class="clear" onclick="clearFlt()">عرض الكل ✕</button>`);
